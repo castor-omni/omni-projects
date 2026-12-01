@@ -1,0 +1,44 @@
+# Reference this view as adv_dim_agencies
+label: Agencies
+
+uploaded_table_name: adv_dim_agencies.csv::e847355c-6bca-43ae-be60-00e8def1f02c
+
+dimensions:
+  agency_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  agency_code:
+    label: Agency
+    description: Network member agency (synthetic code)
+    display_order: 1
+
+  region:
+    label: Region
+    description: Sales region the agency belongs to
+    display_order: 2
+
+  size_band:
+    label: Agency Size
+    description: Small, Medium or Large by advisor headcount
+    display_order: 3
+
+  membership_tier:
+    label: Membership Tier
+    description: Network membership tier
+    display_order: 4
+
+  joined_date:
+    label: Agency Joined
+    display_order: 5
+    timeframes: [ raw, date, month, quarter, year ]
+
+  status:
+    label: Agency Status
+    display_order: 6
+
+measures:
+  count:
+    label: Agencies
+    aggregate_type: count

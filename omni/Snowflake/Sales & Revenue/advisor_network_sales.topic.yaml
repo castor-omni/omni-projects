@@ -1,0 +1,16 @@
+base_view: adv_fact_bookings
+label: Advisor Network Sales
+group_label: Sales & Revenue
+description: Bookings, revenue and commission by advisor, agency, supplier
+  category and cohort. One row per booking.
+
+joins:
+  adv_dim_advisors: {}
+  adv_dim_agencies: {}
+  adv_dim_suppliers: {}
+
+ai_context: |
+  Synthetic demo data. Amounts are in USD. One row per booking; cancelled bookings have zero revenue and zero commission.
+  Use Revenue and Commission for production; use Net Bookings for counts that exclude cancellations.
+  Advisors belong to agencies; agencies belong to a Region. Cohort Year is the year an advisor joined the network.
+  Effective Commission Rate = Commission / Revenue.

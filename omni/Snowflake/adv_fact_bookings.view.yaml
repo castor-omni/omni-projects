@@ -1,0 +1,147 @@
+# Reference this view as adv_fact_bookings
+label: Bookings
+
+uploaded_table_name: adv_fact_bookings.csv::6101660c-9aa0-4f11-8dd1-b427a61a2a95
+
+dimensions:
+  booking_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  booking_date:
+    label: Booking
+    display_order: 1
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  travel_start_date:
+    label: Travel Start
+    display_order: 2
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  advisor_id:
+    display_order: 3
+    hidden: true
+
+  agency_id:
+    display_order: 4
+    hidden: true
+
+  supplier_id:
+    display_order: 5
+    hidden: true
+
+  booking_status:
+    label: Booking Status
+    description: Confirmed, Completed or Cancelled
+    display_order: 6
+
+  channel:
+    label: Booking Channel
+    display_order: 7
+
+  travelers:
+    label: Travelers
+    display_order: 8
+
+  booking_value:
+    label: Booking Value
+    format: usdcurrency_0
+    display_order: 9
+
+  recognized_revenue:
+    label: Recognized Revenue
+    format: usdcurrency_0
+    description: Booking value for non-cancelled bookings
+    display_order: 10
+
+  commission_amount:
+    label: Commission Amount
+    format: usdcurrency_0
+    display_order: 11
+
+  commission_status:
+    label: Commission Status
+    description: Paid, Pending or Void
+    display_order: 12
+
+measures:
+  count:
+    label: Bookings
+    aggregate_type: count
+
+  net_bookings:
+    sql: ${booking_id}
+    label: Net Bookings
+    description: Bookings that were not cancelled
+    aggregate_type: count
+    filters:
+      booking_status:
+        not: Cancelled
+
+  cancelled_bookings:
+    sql: ${booking_id}
+    label: Cancelled Bookings
+    aggregate_type: count
+    filters:
+      booking_status:
+        is: Cancelled
+
+  total_booking_value:
+    sql: ${booking_value}
+    label: Gross Booking Value
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  total_revenue:
+    sql: ${recognized_revenue}
+    label: Revenue
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  total_commission:
+    sql: ${commission_amount}
+    label: Commission
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  pending_commission:
+    sql: ${commission_amount}
+    label: Pending Commission
+    format: usdcurrency_0
+    aggregate_type: sum
+    filters:
+      commission_status:
+        is: Pending
+
+  avg_booking_value:
+    sql: ${recognized_revenue}
+    label: Average Booking Value
+    format: usdcurrency_0
+    aggregate_type: average
+    filters:
+      booking_status:
+        not: Cancelled
+
+  commission_rate:
+    sql: ${total_commission} / NULLIF(${total_revenue}, 0)
+    label: Effective Commission Rate
+    format: percent_1
+
+  cancellation_rate:
+    sql: ${cancelled_bookings} / NULLIF(${count}, 0)
+    label: Cancellation Rate
+    format: percent_1
+
+  active_advisors:
+    sql: ${advisor_id}
+    label: Producing Advisors
+    aggregate_type: count_distinct
+    filters:
+      booking_status:
+        not: Cancelled
+
+  revenue_per_advisor:
+    sql: ${total_revenue} / NULLIF(${active_advisors}, 0)
+    label: Revenue per Producing Advisor
+    format: usdcurrency_0

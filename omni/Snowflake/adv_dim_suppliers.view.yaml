@@ -1,0 +1,33 @@
+# Reference this view as adv_dim_suppliers
+label: Suppliers
+
+uploaded_table_name: adv_dim_suppliers.csv::2d732910-f243-4fe9-9010-09f465cbacfc
+
+dimensions:
+  supplier_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  supplier_code:
+    label: Supplier
+    display_order: 1
+
+  supplier_category:
+    label: Supplier Category
+    description: Hotel, Cruise, Tour Operator, Air, Rail or Experience
+    display_order: 2
+
+  partnership_tier:
+    label: Partnership Tier
+    display_order: 3
+
+  base_commission_rate:
+    label: Base Commission Rate
+    format: percent_1
+    display_order: 4
+
+measures:
+  count:
+    label: Suppliers
+    aggregate_type: count

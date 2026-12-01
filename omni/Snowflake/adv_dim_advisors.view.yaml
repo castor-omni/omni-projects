@@ -1,0 +1,48 @@
+# Reference this view as adv_dim_advisors
+label: Advisors
+
+uploaded_table_name: adv_dim_advisors.csv::c13147a3-a68e-4fe0-86bf-6365df0bd466
+
+dimensions:
+  advisor_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  advisor_code:
+    label: Advisor
+    description: Advisor (synthetic code)
+    display_order: 1
+
+  agency_id:
+    display_order: 2
+    hidden: true
+
+  cohort_year:
+    label: Cohort Year
+    format: id
+    description: Year the advisor joined the network
+    display_order: 3
+
+  join_date:
+    label: Advisor Joined
+    display_order: 4
+    timeframes: [ raw, date, month, quarter, year ]
+
+  specialty:
+    label: Specialty
+    display_order: 5
+
+  advisor_tier:
+    label: Advisor Tier
+    description: Associate, Senior or Master
+    display_order: 6
+
+  status:
+    label: Advisor Status
+    display_order: 7
+
+measures:
+  count:
+    label: Advisors
+    aggregate_type: count

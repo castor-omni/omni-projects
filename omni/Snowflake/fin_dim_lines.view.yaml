@@ -1,0 +1,28 @@
+# Reference this view as fin_dim_lines
+label: Ledger Lines
+
+uploaded_table_name: fin_dim_lines.csv::140fc10c-4f40-4bf6-afa0-0e8dbd8f3fe7
+
+dimensions:
+  line_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  line_name:
+    label: Ledger Line
+    display_order: 1
+
+  line_type:
+    label: Line Type
+    description: Revenue or Expense
+    display_order: 2
+
+  line_group:
+    label: Line Group
+    display_order: 3
+
+measures:
+  count:
+    label: Lines
+    aggregate_type: count

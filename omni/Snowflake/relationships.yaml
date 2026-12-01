@@ -1042,3 +1042,81 @@
   join_type: always_left
   on_sql: ${adv_fact_bookings.supplier_id} = ${adv_dim_suppliers.supplier_id}
   relationship_type: many_to_one
+
+- join_from_view: mkt_fact_leads
+  join_to_view: mkt_dim_campaigns
+  join_type: always_left
+  on_sql: ${mkt_fact_leads.campaign_id} = ${mkt_dim_campaigns.campaign_id}
+  relationship_type: many_to_one
+
+- join_from_view: mkt_fact_leads
+  join_to_view: mkt_dim_segments
+  join_type: always_left
+  on_sql: ${mkt_fact_leads.segment_id} = ${mkt_dim_segments.segment_id}
+  relationship_type: many_to_one
+
+- join_from_view: mkt_fact_leads
+  join_to_view: adv_dim_advisors
+  join_type: always_left
+  on_sql: ${mkt_fact_leads.advisor_id} = ${adv_dim_advisors.advisor_id}
+  relationship_type: many_to_one
+
+- join_from_view: mkt_fact_leads
+  join_to_view: adv_dim_agencies
+  join_type: always_left
+  on_sql: ${mkt_fact_leads.agency_id} = ${adv_dim_agencies.agency_id}
+  relationship_type: many_to_one
+
+- join_from_view: ops_fact_booking_service
+  join_to_view: ops_dim_systems
+  join_type: always_left
+  on_sql: ${ops_fact_booking_service.system_id} = ${ops_dim_systems.system_id}
+  relationship_type: many_to_one
+
+- join_from_view: ops_fact_booking_service
+  join_to_view: adv_dim_advisors
+  join_type: always_left
+  on_sql: ${ops_fact_booking_service.advisor_id} = ${adv_dim_advisors.advisor_id}
+  relationship_type: many_to_one
+
+- join_from_view: ops_fact_booking_service
+  join_to_view: adv_dim_agencies
+  join_type: always_left
+  on_sql: ${ops_fact_booking_service.agency_id} = ${adv_dim_agencies.agency_id}
+  relationship_type: many_to_one
+
+- join_from_view: ops_fact_booking_service
+  join_to_view: adv_dim_suppliers
+  join_type: always_left
+  on_sql: ${ops_fact_booking_service.supplier_id} = ${adv_dim_suppliers.supplier_id}
+  relationship_type: many_to_one
+
+- join_from_view: ops_fact_event_attendance
+  join_to_view: ops_dim_events
+  join_type: always_left
+  on_sql: ${ops_fact_event_attendance.event_id} = ${ops_dim_events.event_id}
+  relationship_type: many_to_one
+
+- join_from_view: ops_fact_event_attendance
+  join_to_view: adv_dim_advisors
+  join_type: always_left
+  on_sql: ${ops_fact_event_attendance.advisor_id} = ${adv_dim_advisors.advisor_id}
+  relationship_type: many_to_one
+
+- join_from_view: ops_fact_event_attendance
+  join_to_view: adv_dim_agencies
+  join_type: always_left
+  on_sql: ${ops_fact_event_attendance.agency_id} = ${adv_dim_agencies.agency_id}
+  relationship_type: many_to_one
+
+- join_from_view: fin_fact_ledger
+  join_to_view: fin_dim_departments
+  join_type: always_left
+  on_sql: ${fin_fact_ledger.department_id} = ${fin_dim_departments.department_id}
+  relationship_type: many_to_one
+
+- join_from_view: fin_fact_ledger
+  join_to_view: fin_dim_lines
+  join_type: always_left
+  on_sql: ${fin_fact_ledger.line_id} = ${fin_dim_lines.line_id}
+  relationship_type: many_to_one

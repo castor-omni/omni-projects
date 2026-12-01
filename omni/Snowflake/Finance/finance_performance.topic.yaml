@@ -1,0 +1,15 @@
+base_view: fin_fact_ledger
+label: Finance Performance
+group_label: Finance
+description: Monthly budget, forecast and actuals by department, ledger line,
+  region and supplier category. Covers membership fees, supplier marketing,
+  commissions, overrides and operating expenses.
+
+joins:
+  fin_dim_departments: {}
+  fin_dim_lines: {}
+
+ai_context: |
+  Synthetic demo data. Amounts in USD, closed months only. Ledger Line Type is Revenue or Expense.
+  For revenue lines a positive variance to budget is favorable; for expense lines it is unfavorable.
+  Supplier Category is 'Not applicable' for membership fees and expense lines. Booking Commissions tie to the bookings data.

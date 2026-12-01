@@ -1,0 +1,41 @@
+# Reference this view as mkt_dim_segments
+label: Segments
+
+uploaded_table_name: mkt_dim_segments.csv::bb1a52b1-8171-4ec7-8a88-25fadcf8b16f
+
+dimensions:
+  segment_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  segment_name:
+    label: Segment
+    display_order: 1
+
+  segment_type:
+    label: Audience Type
+    description: Traveler or Advisor
+    display_order: 2
+
+  lifecycle_stage:
+    label: Lifecycle Stage
+    display_order: 3
+
+  crm_owner_team:
+    label: CRM Owner Team
+    display_order: 4
+
+  segment_size:
+    label: Segment Size
+    display_order: 5
+
+measures:
+  count:
+    label: Segments
+    aggregate_type: count
+
+  total_segment_size:
+    sql: ${segment_size}
+    label: Addressable Audience
+    aggregate_type: sum

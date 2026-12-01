@@ -1,0 +1,23 @@
+# Reference this view as fin_dim_departments
+label: Departments
+
+uploaded_table_name: fin_dim_departments.csv::8a32b106-1e96-4cf1-8d42-bf8c579cbfa5
+
+dimensions:
+  department_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  department_name:
+    label: Department
+    display_order: 1
+
+  department_group:
+    label: Department Group
+    display_order: 2
+
+measures:
+  count:
+    label: Departments
+    aggregate_type: count

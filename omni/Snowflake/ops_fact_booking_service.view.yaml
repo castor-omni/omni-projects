@@ -1,0 +1,151 @@
+# Reference this view as ops_fact_booking_service
+label: Booking Service
+
+uploaded_table_name: ops_fact_booking_service.csv::e1d3f27d-c419-4e6d-a018-744984264fad
+
+dimensions:
+  record_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  submitted_date:
+    label: Submitted
+    display_order: 1
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  confirmed_date:
+    label: Confirmed
+    display_order: 2
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  cycle_days:
+    label: Cycle Days
+    description: Days from submission to confirmation
+    display_order: 3
+
+  system_id:
+    display_order: 4
+    hidden: true
+
+  processing_status:
+    label: Processing Status
+    description: Confirmed, Pending or Cancelled
+    display_order: 5
+
+  advisor_id:
+    display_order: 6
+    hidden: true
+
+  agency_id:
+    display_order: 7
+    hidden: true
+
+  supplier_id:
+    display_order: 8
+    hidden: true
+
+  has_data_issue:
+    label: Has Data Issue
+    display_order: 9
+
+  issue_type:
+    label: Data Issue Type
+    display_order: 10
+
+  support_contacts:
+    label: Support Contacts
+    display_order: 11
+
+  first_response_minutes:
+    label: First Response (min)
+    display_order: 12
+
+  resolution_hours:
+    label: Resolution (hrs)
+    display_order: 13
+
+  csat_score:
+    label: CSAT Score
+    display_order: 14
+
+  booking_value:
+    label: Booking Value
+    format: usdcurrency_0
+    display_order: 15
+
+measures:
+  count:
+    label: Booking Records
+    aggregate_type: count
+
+  confirmed_records:
+    sql: CASE WHEN ${processing_status} = 'Confirmed' THEN ${record_id} END
+    label: Confirmed Bookings
+    aggregate_type: count
+
+  pending_records:
+    sql: CASE WHEN ${processing_status} = 'Pending' THEN ${record_id} END
+    label: Pending Bookings
+    aggregate_type: count
+
+  issue_records:
+    sql: CASE WHEN ${has_data_issue} THEN ${record_id} END
+    label: Records with Data Issues
+    aggregate_type: count
+
+  within_sla_records:
+    sql: CASE WHEN ${cycle_days} <= ${ops_dim_systems.sla_target_days} THEN
+      ${record_id} END
+    label: Confirmed Within SLA
+    aggregate_type: count
+
+  data_issue_rate:
+    sql: ${issue_records} / NULLIF(${count}, 0)
+    label: Data Issue Rate
+    format: percent_1
+
+  sla_rate:
+    sql: ${within_sla_records} / NULLIF(${confirmed_records}, 0)
+    label: SLA Attainment
+    format: percent_1
+
+  avg_cycle_days:
+    sql: ${cycle_days}
+    label: Avg Cycle Time (Days)
+    format: number_1
+    aggregate_type: average
+
+  total_contacts:
+    sql: ${support_contacts}
+    label: Support Contacts
+    aggregate_type: sum
+
+  contacts_per_100:
+    sql: 100.0 * ${total_contacts} / NULLIF(${count}, 0)
+    label: Contacts per 100 Bookings
+    format: number_1
+
+  avg_first_response:
+    sql: ${first_response_minutes}
+    label: Avg First Response (min)
+    format: number_0
+    aggregate_type: average
+
+  avg_resolution_hours:
+    sql: ${resolution_hours}
+    label: Avg Resolution (hrs)
+    format: number_1
+    aggregate_type: average
+
+  avg_csat:
+    sql: ${csat_score}
+    label: Avg CSAT
+    format: number_2
+    aggregate_type: average
+
+  total_booking_value:
+    sql: ${booking_value}
+    label: Booking Value
+    format: usdcurrency_0
+    aggregate_type: sum

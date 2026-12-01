@@ -1,0 +1,88 @@
+# Reference this view as ops_fact_event_attendance
+label: Event Attendance
+
+uploaded_table_name: ops_fact_event_attendance.csv::f4776ae1-d60b-43bc-8d3d-fa0dc97821a9
+
+dimensions:
+  registration_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  event_id:
+    display_order: 1
+    hidden: true
+
+  advisor_id:
+    display_order: 2
+    hidden: true
+
+  agency_id:
+    display_order: 3
+    hidden: true
+
+  registered_date:
+    label: Registered
+    display_order: 4
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  attended:
+    label: Attended
+    display_order: 5
+
+  appointments_scheduled:
+    label: Appointments Scheduled
+    display_order: 6
+
+  appointments_completed:
+    label: Appointments Completed
+    display_order: 7
+
+  appointments_missed:
+    label: Appointments Missed
+    display_order: 8
+
+  satisfaction_score:
+    label: Satisfaction Score
+    display_order: 9
+
+measures:
+  count:
+    label: Registrations
+    aggregate_type: count
+
+  attendees:
+    sql: CASE WHEN ${attended} THEN ${registration_id} END
+    label: Attendees
+    aggregate_type: count
+
+  attendance_rate:
+    sql: ${attendees} / NULLIF(${count}, 0)
+    label: Attendance Rate
+    format: percent_1
+
+  total_scheduled:
+    sql: ${appointments_scheduled}
+    label: Appointments Scheduled
+    aggregate_type: sum
+
+  total_completed:
+    sql: ${appointments_completed}
+    label: Appointments Completed
+    aggregate_type: sum
+
+  completion_rate:
+    sql: ${total_completed} / NULLIF(${total_scheduled}, 0)
+    label: Appointment Completion Rate
+    format: percent_1
+
+  appts_per_attendee:
+    sql: ${total_completed} / NULLIF(${attendees}, 0)
+    label: Appointments per Attendee
+    format: number_1
+
+  avg_satisfaction:
+    sql: ${satisfaction_score}
+    label: Avg Satisfaction
+    format: number_2
+    aggregate_type: average

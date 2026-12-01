@@ -1,0 +1,46 @@
+# Reference this view as ops_dim_events
+label: Events
+
+uploaded_table_name: ops_dim_events.csv::ad2398bd-05b4-49e9-8846-37e1d620bcf1
+
+dimensions:
+  event_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  event_name:
+    label: Event
+    display_order: 1
+
+  event_type:
+    label: Event Type
+    description: Flagship, Roadshow or Showcase
+    display_order: 2
+
+  region:
+    label: Region
+    display_order: 3
+
+  city:
+    label: City
+    display_order: 4
+
+  event_date:
+    label: Event Date
+    display_order: 5
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  capacity:
+    label: Capacity
+    display_order: 6
+
+measures:
+  count:
+    label: Events
+    aggregate_type: count
+
+  total_capacity:
+    sql: ${capacity}
+    label: Total Capacity
+    aggregate_type: sum

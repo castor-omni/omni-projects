@@ -1,0 +1,16 @@
+base_view: mkt_fact_leads
+label: Marketing Performance
+group_label: Marketing
+description: Leads and advisor engagements with the campaign, audience segment
+  and assigned advisor, including lead-to-booking attribution. One row per lead.
+
+joins:
+  mkt_dim_campaigns: {}
+  mkt_dim_segments: {}
+  adv_dim_advisors: {}
+  adv_dim_agencies: {}
+
+ai_context: |
+  Synthetic demo data. Amounts in USD. One row per lead. Stage: New, Qualified, Booked, Lost.
+  Lead-to-booking rate = booked leads / leads. Marketing spend is each campaign's spend allocated across its leads, so SUM(spend) by campaign equals campaign spend.
+  Attributed booking value and commission are populated only for booked leads. Segments have an Audience Type (Traveler or Advisor) and a Lifecycle Stage.

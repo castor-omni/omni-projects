@@ -1,0 +1,31 @@
+# Reference this view as ops_dim_systems
+label: Booking Systems
+
+uploaded_table_name: ops_dim_systems.csv::fa12fc54-72bf-475a-8b0a-9888fa3abb33
+
+dimensions:
+  system_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  system_name:
+    label: Booking System
+    display_order: 1
+
+  system_type:
+    label: System Type
+    display_order: 2
+
+  owning_team:
+    label: Owning Team
+    display_order: 3
+
+  sla_target_days:
+    label: SLA Target (Days)
+    display_order: 4
+
+measures:
+  count:
+    label: Systems
+    aggregate_type: count

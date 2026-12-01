@@ -1,0 +1,14 @@
+base_view: ops_fact_event_attendance
+label: Event Logistics
+group_label: Operations
+description: Event registrations, attendance and advisor-supplier appointments.
+  One row per registration.
+
+joins:
+  ops_dim_events: {}
+  adv_dim_advisors: {}
+  adv_dim_agencies: {}
+
+ai_context: |
+  Synthetic demo data. Attendance rate = attendees / registrations. Appointment completion rate = completed / scheduled appointments.
+  Event types: Flagship, Roadshow, Showcase.

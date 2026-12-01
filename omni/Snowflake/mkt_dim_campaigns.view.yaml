@@ -1,0 +1,58 @@
+# Reference this view as mkt_dim_campaigns
+label: Campaigns
+
+uploaded_table_name: mkt_dim_campaigns.csv::cfd239fb-8f61-47c0-9f90-9db599c28b88
+
+dimensions:
+  campaign_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  campaign_code:
+    label: Campaign
+    display_order: 1
+
+  campaign_name:
+    label: Campaign Name
+    display_order: 2
+
+  campaign_type:
+    label: Campaign Type
+    description: Flagship Network Event, Regional Roadshow, Insights Report, Webinar
+      Series, Email Nurture, Paid Social or Supplier Co-Op
+    display_order: 3
+
+  channel:
+    label: Channel
+    display_order: 4
+
+  owner_team:
+    label: Owner Team
+    display_order: 5
+
+  start_date:
+    label: Start
+    display_order: 6
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  end_date:
+    label: End
+    display_order: 7
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  planned_budget_usd:
+    label: Planned Budget
+    format: usdcurrency_0
+    display_order: 8
+
+measures:
+  count:
+    label: Campaigns
+    aggregate_type: count
+
+  total_planned_budget:
+    sql: ${planned_budget_usd}
+    label: Planned Budget
+    format: usdcurrency_0
+    aggregate_type: sum

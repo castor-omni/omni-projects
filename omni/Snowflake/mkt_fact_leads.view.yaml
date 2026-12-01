@@ -1,0 +1,173 @@
+# Reference this view as mkt_fact_leads
+label: Leads
+
+uploaded_table_name: mkt_fact_leads.csv::517b863e-b103-4a13-aa90-671a989cd0c6
+
+dimensions:
+  lead_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  created_date:
+    label: Created
+    display_order: 1
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  campaign_id:
+    display_order: 2
+    hidden: true
+
+  segment_id:
+    display_order: 3
+    hidden: true
+
+  advisor_id:
+    display_order: 4
+    hidden: true
+
+  agency_id:
+    display_order: 5
+    hidden: true
+
+  lead_type:
+    label: Lead Type
+    description: Traveler Lead or Advisor Engagement
+    display_order: 6
+
+  stage:
+    label: Stage
+    description: New, Qualified, Booked or Lost
+    display_order: 7
+
+  qualified_date:
+    label: Qualified
+    display_order: 8
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  booked_date:
+    label: Booked
+    display_order: 9
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  days_to_book:
+    label: Days to Book
+    display_order: 10
+
+  attributed_booking_value:
+    label: Attributed Booking Value
+    format: usdcurrency_0
+    display_order: 11
+
+  attributed_commission:
+    label: Attributed Commission
+    format: usdcurrency_0
+    display_order: 12
+
+  allocated_cost:
+    label: Allocated Cost
+    format: usdcurrency_0
+    description: Share of the campaign's spend allocated to this lead
+    display_order: 13
+
+  email_opens:
+    label: Email Opens
+    display_order: 14
+
+  email_clicks:
+    label: Email Clicks
+    display_order: 15
+
+  event_attended:
+    label: Attended Event
+    display_order: 16
+
+  engagement_score:
+    label: Engagement Score
+    display_order: 17
+
+measures:
+  count:
+    label: Leads
+    aggregate_type: count
+
+  qualified_leads:
+    sql: CASE WHEN ${qualified_date} IS NOT NULL THEN ${lead_id} END
+    label: Qualified Leads
+    aggregate_type: count
+
+  booked_leads:
+    sql: CASE WHEN ${stage} = 'Booked' THEN ${lead_id} END
+    label: Booked Leads
+    aggregate_type: count
+
+  engaged_leads:
+    sql: CASE WHEN ${email_clicks} > 0 THEN ${lead_id} END
+    label: Engaged Leads
+    description: Leads with at least one email click
+    aggregate_type: count
+
+  event_attendees:
+    sql: CASE WHEN ${event_attended} THEN ${lead_id} END
+    label: Event Attendees
+    aggregate_type: count
+
+  qualification_rate:
+    sql: ${qualified_leads} / NULLIF(${count}, 0)
+    label: Qualification Rate
+    format: percent_1
+
+  lead_to_booking_rate:
+    sql: ${booked_leads} / NULLIF(${count}, 0)
+    label: Lead-to-Booking Rate
+    format: percent_1
+
+  engagement_rate:
+    sql: ${engaged_leads} / NULLIF(${count}, 0)
+    label: Engagement Rate
+    format: percent_1
+
+  total_attributed_value:
+    sql: ${attributed_booking_value}
+    label: Attributed Booking Value
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  total_attributed_commission:
+    sql: ${attributed_commission}
+    label: Attributed Commission
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  total_cost:
+    sql: ${allocated_cost}
+    label: Marketing Spend
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  cost_per_lead:
+    sql: ${total_cost} / NULLIF(${count}, 0)
+    label: Cost per Lead
+    format: usdcurrency_0
+
+  cost_per_booking:
+    sql: ${total_cost} / NULLIF(${booked_leads}, 0)
+    label: Cost per Booking
+    format: usdcurrency_0
+
+  return_on_spend:
+    sql: ${total_attributed_value} / NULLIF(${total_cost}, 0)
+    label: Booking Value per $ Spent
+    format: number_1
+
+  avg_days_to_book:
+    sql: ${days_to_book}
+    label: Avg Days to Book
+    format: number_1
+    aggregate_type: average
+
+  avg_engagement:
+    sql: ${engagement_score}
+    label: Avg Engagement Score
+    format: number_1
+    aggregate_type: average

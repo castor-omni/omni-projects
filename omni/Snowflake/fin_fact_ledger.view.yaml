@@ -1,0 +1,92 @@
+# Reference this view as fin_fact_ledger
+label: Ledger
+
+uploaded_table_name: fin_fact_ledger.csv::19f643db-ebb1-4058-bde6-738f004d336b
+
+dimensions:
+  ledger_id:
+    display_order: 0
+    hidden: true
+    primary_key: true
+
+  month_start:
+    label: Month
+    display_order: 1
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  department_id:
+    display_order: 2
+    hidden: true
+
+  line_id:
+    display_order: 3
+    hidden: true
+
+  region:
+    label: Region
+    display_order: 4
+
+  supplier_category:
+    label: Supplier Category
+    description: "'Not applicable' for lines that aren't tied to a supplier category"
+    display_order: 5
+
+  actual_amount:
+    label: Actual
+    format: usdcurrency_0
+    display_order: 6
+
+  budget_amount:
+    label: Budget
+    format: usdcurrency_0
+    display_order: 7
+
+  forecast_amount:
+    label: Forecast
+    format: usdcurrency_0
+    display_order: 8
+
+measures:
+  count:
+    label: Ledger Entries
+    aggregate_type: count
+
+  total_actual:
+    sql: ${actual_amount}
+    label: Actual
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  total_budget:
+    sql: ${budget_amount}
+    label: Budget
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  total_forecast:
+    sql: ${forecast_amount}
+    label: Forecast
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  variance_to_budget:
+    sql: ${total_actual} - ${total_budget}
+    label: Variance to Budget
+    format: usdcurrency_0
+    description: Actual minus budget. For revenue, positive is favorable; for
+      expenses, positive is unfavorable.
+
+  variance_pct:
+    sql: (${total_actual} - ${total_budget}) / NULLIF(${total_budget}, 0)
+    label: Variance to Budget %
+    format: percent_1
+
+  variance_to_forecast:
+    sql: ${total_actual} - ${total_forecast}
+    label: Variance to Forecast
+    format: usdcurrency_0
+
+  forecast_variance_pct:
+    sql: (${total_actual} - ${total_forecast}) / NULLIF(${total_forecast}, 0)
+    label: Variance to Forecast %
+    format: percent_1

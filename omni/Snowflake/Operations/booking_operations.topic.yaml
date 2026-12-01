@@ -1,0 +1,15 @@
+base_view: ops_fact_booking_service
+label: Booking Operations
+group_label: Operations
+description: Booking processing, cycle times, support contacts and data quality
+  across booking systems. One row per booking record.
+
+joins:
+  ops_dim_systems: {}
+  adv_dim_advisors: {}
+  adv_dim_agencies: {}
+  adv_dim_suppliers: {}
+
+ai_context: |
+  Synthetic demo data. Cycle time = days from submission to confirmation (confirmed bookings only). SLA attainment = confirmed within the system's SLA target / confirmed bookings.
+  Data issue rate = records with a data issue / records. Booking systems: two platforms, a supplier portal and manual entry.

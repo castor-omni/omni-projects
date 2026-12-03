@@ -1,0 +1,22 @@
+# Reference this view as ret_dim_plans
+uploaded_table_name: ret_dim_plans.csv::aa58c052-bad2-41a2-b013-9628e3a442c8
+
+dimensions:
+  plan_id:
+    hidden: true
+    primary_key: true
+
+  plan_name:
+    label: Plan
+
+  plan_tier:
+    label: Plan Tier
+
+  list_price_annual:
+    label: List Price (Annual)
+    format: usdcurrency_0
+
+measures:
+  count:
+    label: Plans
+    aggregate_type: count

@@ -1,0 +1,16 @@
+base_view: ret_fact_renewals
+label: Subscription Retention
+group_label: Customer Success
+description: Subscription renewals with account segment, region and plan,
+  including churn, expansion, contraction and upcoming renewals at risk. One row
+  per renewal event.
+
+joins:
+  ret_dim_accounts: {}
+  ret_dim_plans: {}
+
+ai_context: |
+  Synthetic demo data. ARR in USD. One row per renewal event. Outcome: Renewed, Expanded, Contracted, Churned, or Upcoming (due within 90 days, outcome unknown).
+  Rates use closed renewals only (outcome <> Upcoming). Logo retention = 1 - churned / closed renewals.
+  Gross revenue retention = (ARR up for renewal - churned - contraction) / ARR up for renewal; net adds expansion.
+  Accounts with health score below 50 and an upcoming renewal are at risk.

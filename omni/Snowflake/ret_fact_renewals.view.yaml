@@ -1,0 +1,176 @@
+# Reference this view as ret_fact_renewals
+uploaded_table_name: ret_fact_renewals.csv::6b20f687-ec63-49d2-8845-30e27a0afc1a
+
+dimensions:
+  renewal_id:
+    hidden: true
+    primary_key: true
+
+  renewal_date:
+    label: Renewal Date
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  account_id:
+    hidden: true
+
+  plan_id:
+    hidden: true
+
+  arr_before:
+    label: ARR Before Renewal
+    format: usdcurrency_0
+
+  arr_after:
+    label: ARR After Renewal
+    format: usdcurrency_0
+
+  outcome:
+    label: Outcome
+    description: Renewed, Expanded, Contracted, Churned, or Upcoming (due in the
+      next 90 days)
+
+  churn_reason:
+    label: Churn or Contraction Reason
+
+  health_score:
+    label: Health Score
+    format: number_0
+
+  health_band:
+    sql: CASE WHEN ${health_score} < 50 THEN '1 At risk' WHEN ${health_score} < 70
+      THEN '2 Watch' ELSE '3 Healthy' END
+    label: Health Band
+    description: "Health score band: At risk (below 50), Watch (50 to 69), Healthy
+      (70 and above)"
+
+  rec_churned:
+    sql: CASE WHEN ${outcome} = 'Churned' THEN 1 ELSE 0 END
+    description: "Sort helper: 1 for churned renewals, so the top rows of a record
+      list are the relevant ones"
+    hidden: true
+
+  rec_movement:
+    sql: CASE WHEN ${outcome} IN ('Churned', 'Contracted', 'Expanded') THEN 1 ELSE 0
+      END
+    description: "Sort helper: 1 for renewals that changed ARR"
+    hidden: true
+
+  rec_upcoming:
+    sql: CASE WHEN ${outcome} = 'Upcoming' THEN 1 ELSE 0 END
+    description: "Sort helper: 1 for upcoming renewals"
+    hidden: true
+
+  arr_change:
+    sql: ${arr_after} - ${arr_before}
+    label: ARR Change
+    format: usdcurrency_0
+
+measures:
+  count:
+    label: Renewal Events
+    aggregate_type: count
+
+  closed_renewals:
+    sql: CASE WHEN ${outcome} <> 'Upcoming' THEN ${renewal_id} END
+    label: Closed Renewals
+    description: Renewals whose outcome is known (excludes upcoming)
+    aggregate_type: count
+
+  churned_renewals:
+    sql: CASE WHEN ${outcome} = 'Churned' THEN ${renewal_id} END
+    label: Churned Accounts
+    aggregate_type: count
+
+  expanded_renewals:
+    sql: CASE WHEN ${outcome} = 'Expanded' THEN ${renewal_id} END
+    label: Expanded Accounts
+    aggregate_type: count
+
+  contracted_renewals:
+    sql: CASE WHEN ${outcome} = 'Contracted' THEN ${renewal_id} END
+    label: Contracted Accounts
+    aggregate_type: count
+
+  churn_rate:
+    sql: ${churned_renewals} / NULLIF(${closed_renewals}, 0)
+    label: Logo Churn Rate
+    format: percent_1
+
+  logo_retention_rate:
+    sql: 1 - ${churned_renewals} / NULLIF(${closed_renewals}, 0)
+    label: Logo Retention Rate
+    format: percent_1
+
+  arr_up_for_renewal:
+    sql: CASE WHEN ${outcome} <> 'Upcoming' THEN ${arr_before} END
+    label: ARR Up for Renewal (Closed)
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  arr_churned:
+    sql: CASE WHEN ${outcome} = 'Churned' THEN ${arr_before} END
+    label: ARR Churned
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  arr_contraction:
+    sql: CASE WHEN ${outcome} = 'Contracted' THEN ${arr_before} - ${arr_after} END
+    label: ARR Contraction
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  arr_expansion:
+    sql: CASE WHEN ${outcome} = 'Expanded' THEN ${arr_after} - ${arr_before} END
+    label: ARR Expansion
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  gross_revenue_retention:
+    sql: (${arr_up_for_renewal} - ${arr_churned} - ${arr_contraction}) /
+      NULLIF(${arr_up_for_renewal}, 0)
+    label: Gross Revenue Retention
+    format: percent_1
+
+  net_revenue_retention:
+    sql: (${arr_up_for_renewal} - ${arr_churned} - ${arr_contraction} +
+      ${arr_expansion}) / NULLIF(${arr_up_for_renewal}, 0)
+    label: Net Revenue Retention
+    format: percent_1
+
+  upcoming_renewals:
+    sql: CASE WHEN ${outcome} = 'Upcoming' THEN ${renewal_id} END
+    label: Upcoming Renewals
+    description: Renewals due in the next 90 days
+    aggregate_type: count
+
+  upcoming_arr:
+    sql: CASE WHEN ${outcome} = 'Upcoming' THEN ${arr_before} END
+    label: ARR Up for Renewal (Next 90 Days)
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  at_risk_renewals:
+    sql: CASE WHEN ${outcome} = 'Upcoming' AND ${health_score} < 50 THEN
+      ${renewal_id} END
+    label: At-Risk Upcoming Renewals
+    description: Upcoming renewals with a health score below 50
+    aggregate_type: count
+
+  at_risk_arr:
+    sql: CASE WHEN ${outcome} = 'Upcoming' AND ${health_score} < 50 THEN
+      ${arr_before} END
+    label: ARR at Risk (Next 90 Days)
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  avg_health:
+    sql: ${health_score}
+    label: Average Health Score
+    format: number_1
+    aggregate_type: average
+
+  upcoming_health:
+    sql: CASE WHEN ${outcome} = 'Upcoming' THEN ${health_score} END
+    label: Health Score (Upcoming Renewals)
+    format: number_0
+    aggregate_type: average

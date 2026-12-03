@@ -1120,3 +1120,15 @@
   join_type: always_left
   on_sql: ${fin_fact_ledger.line_id} = ${fin_dim_lines.line_id}
   relationship_type: many_to_one
+
+- join_from_view: ret_fact_renewals
+  join_to_view: ret_dim_accounts
+  join_type: always_left
+  on_sql: ${ret_fact_renewals.account_id} = ${ret_dim_accounts.account_id}
+  relationship_type: many_to_one
+
+- join_from_view: ret_fact_renewals
+  join_to_view: ret_dim_plans
+  join_type: always_left
+  on_sql: ${ret_fact_renewals.plan_id} = ${ret_dim_plans.plan_id}
+  relationship_type: many_to_one

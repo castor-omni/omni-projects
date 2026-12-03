@@ -4,7 +4,7 @@ Claude Code skills, one folder per skill. Each folder has a `SKILL.md` and may i
 
 | Skill | What it does |
 |---|---|
-| [`omni-use-case-app-builder`](omni-use-case-app-builder/SKILL.md) | Builds branded Omni demo apps for business use cases from synthetic data, using the Omni CLI. Reuses existing shared-model topics or generates CSVs, builds a topic on a branch, asks for approval, then publishes Omni Apps themed with a prospect's website colors (never their name), each with CSV writeback. Intake asks for use cases (persona and decision, optional writeback intent), the website URL, and optionally the shared model and topics. Requires the Omni CLI and Python 3. |
+| [`omni-use-case-app-builder`](omni-use-case-app-builder/SKILL.md) | Turns business use cases into branded Omni Apps backed by synthetic data, using the Omni CLI. Reuses existing shared-model topics or builds new ones from generated CSVs on a branch, proposes the design for approval, then publishes apps themed from the prospect's website (or a written description of their look), never using their name. Every app has CSV writeback and clickable KPI drilldowns, with four look presets (Classic, Soft, Modern, Executive). The branch can be merged into the shared model, or the app built on the branch without merging. Requires the Omni CLI (logged in), Python 3, and Upload data and Apps enabled in the instance. |
 
 ## Installing a skill
 

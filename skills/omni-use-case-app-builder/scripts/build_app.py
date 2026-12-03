@@ -14,7 +14,11 @@ spec.json keys:
   table_html                       left side of the table bar (title or view toggle buttons)
   js_file                          path (relative to spec) of the app-specific JS: defines CFG fields, render(), charts, table()
   queries                          [{name, table, topic, fields[], sorts[{column_name,sort_descending}], limit}]
-  palette                          optional CSS var overrides, e.g. {"--demo-primary":"#3F6B8A", ...}
+  palette                          REQUIRED CSS vars from the palette you chose for THIS customer (no defaults exist):
+                                   --demo-primary --demo-primary-text --demo-accent --demo-highlight --demo-surface --demo-bg
+                                   --demo-text --demo-muted --demo-border --demo-good --demo-bad --demo-radius
+                                   --demo-heading --demo-body --s1 ... --s5
+  palette_dark                     optional overrides applied when the viewer is in dark mode
 Outputs in --out (default: spec dir): app.html, doc_body.json, queries.json, <fu_table>.csv
 """
 import json, sys, argparse
@@ -22,6 +26,7 @@ from pathlib import Path
 
 A = Path(__file__).resolve().parent.parent / 'assets'
 REQ = {"calculations": [], "column_totals": {}, "fill_fields": [], "filters": {}, "pivots": [], "row_totals": {}, "userEditedSQL": ""}
+REQUIRED_VARS = ['--demo-primary','--demo-primary-text','--demo-accent','--demo-highlight','--demo-surface','--demo-bg','--demo-text','--demo-muted','--demo-border','--demo-good','--demo-bad','--demo-radius','--demo-heading','--demo-body','--s1','--s2','--s3','--s4','--s5']
 CSV_HEADER = 'followup_id,created_at,created_by_email,entity_type,entity_name,region,action,priority,note,metric_label,metric_value,status'
 
 def query_tab(q):
@@ -30,8 +35,13 @@ def query_tab(q):
 
 def build(spec, base):
     css = (A / 'shell.css').read_text()
-    if spec.get('palette'):
-        css += '\n:root{' + ';'.join(f'{k}:{v}' for k, v in spec['palette'].items()) + '}\n'
+    pal = spec.get('palette') or {}
+    missing = [k for k in REQUIRED_VARS if k not in pal]
+    if missing:
+        sys.exit('spec.palette is required and has no defaults. Missing: ' + ', '.join(missing))
+    css += '\n:root{' + ';'.join(f'{k}:{v}' for k, v in pal.items()) + '}\n'
+    if spec.get('palette_dark'):
+        css += 'body.prefers-dark{' + ';'.join(f'{k}:{v}' for k, v in spec['palette_dark'].items()) + '}\n'
     lib = (A / 'shell.js').read_text()
     app_js = (base / spec['js_file']).read_text()
     kp = ''.join(f'<div class="card kpi" id="k{i}"></div>' for i in range(spec['kpis']))

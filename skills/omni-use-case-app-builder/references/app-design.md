@@ -13,7 +13,7 @@ Inside `omni.ready.then(...)`: `omni.query('<tab>').onData(res => ...)` with `re
 4. `scripts/publish_app.py <dir> <fu_table>` creates the document, handles the whole writeback wiring below, publishes, and prints the identifier. App URL: `<base>/apps/<identifier>`.
 5. Later HTML edits: `omni documents v2-patch-draft` to get a draft, `put-app <id> <draft>`, `v2-publish-draft <id>`, then `publish_app.py <dir> <fu_table> --fix-model <id>`.
 
-Palette: pass overrides in `spec.palette` (e.g. `--demo-primary`, `--demo-accent`, `--demo-text`, `--demo-bg`, `--demo-radius`, `--demo-heading`, `--demo-body`, chart colors `--s1..--s5`) from the chosen palette; series colors in `app.js` should be the chosen hexes. Fonts are system stacks only.
+Palette: `spec.palette` is **required** (there are no built-in colors; `build_app.py` exits if keys are missing; the full key list is at the top of that script). Set (e.g. `--demo-primary`, `--demo-accent`, `--demo-text`, `--demo-bg`, `--demo-radius`, `--demo-heading`, `--demo-body`, chart colors `--s1..--s5`) from the chosen palette; series colors in `app.js` should be the chosen hexes. Fonts are system stacks only.
 
 ## Writeback (required)
 Every app lets a viewer act on a detail row and saves it to a CSV table. The action and fields come from the persona/decision (or the user's writeback intent), not a generic form: tailor `spec.actions`, the modal's context line, and which metric is recorded.

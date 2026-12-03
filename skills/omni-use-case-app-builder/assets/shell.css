@@ -1,14 +1,5 @@
-:root{
-  --demo-primary:#3F6B8A; --demo-primary-text:#FFFFFF; --demo-accent:#006D7A; --demo-highlight:#FFA90B;
-  --demo-surface:#FFFFFF; --demo-bg:#F5F7F8; --demo-text:#001141; --demo-muted:#495C7B; --demo-border:#DCE4E7;
-  --demo-good:#1B7F4B; --demo-bad:#B42318; --demo-radius:4px;
-  --demo-heading:Georgia,'Times New Roman',serif; --demo-body:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-  --s1:#3F6B8A; --s2:#001141; --s3:#5EB2A4; --s4:#6F8397; --s5:#FFA90B;
-}
-body.prefers-dark{
-  --demo-surface:var(--color-surface,#14202b); --demo-bg:var(--color-background,#0d151c); --demo-text:#E8EEF3; --demo-muted:#9FB1C2;
-  --demo-border:#2A3A48; --demo-primary:#6FA0C2; --demo-primary-text:#001141; --s2:#C9D6E2;
-}
+:root{ /* palette injected by build_app.py from spec.palette; no defaults */ }
+body.prefers-dark{ /* dark-mode overrides injected from spec.palette_dark if provided */ }
 *{box-sizing:border-box}
 body{margin:0;background:var(--demo-bg);color:var(--demo-text);font-family:var(--demo-body);font-size:14px;line-height:1.4}
 .page{max-width:1280px;margin:0 auto;padding:20px 24px 40px}

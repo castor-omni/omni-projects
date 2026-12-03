@@ -116,5 +116,26 @@
    "limit": 25
   }
  ],
- "palette": {}
+ "palette": {
+  "--demo-primary": "#2F5D8C",
+  "--demo-primary-text": "#FFFFFF",
+  "--demo-accent": "#0B7A75",
+  "--demo-highlight": "#E0A100",
+  "--demo-surface": "#FFFFFF",
+  "--demo-bg": "#F4F6F8",
+  "--demo-text": "#14213D",
+  "--demo-muted": "#4F5D75",
+  "--demo-border": "#D9E0E7",
+  "--demo-good": "#1B7F4B",
+  "--demo-bad": "#B42318",
+  "--demo-radius": "6px",
+  "--demo-heading": "ui-sans-serif,system-ui,sans-serif",
+  "--demo-body": "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+  "--s1": "#2F5D8C",
+  "--s2": "#14213D",
+  "--s3": "#5BA8A0",
+  "--s4": "#7A8CA3",
+  "--s5": "#E0A100"
+ },
+ "_note": "Example only: palette values are placeholders. Always derive palette from the customer's URL or description."
 }

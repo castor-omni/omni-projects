@@ -19,19 +19,19 @@ function kpis(){
 }
 function trend(){ const r = S['Monthly'], el = $('c-trend'); if (stateMsg(el, r)) return;
   lineChart(el, rowsOf(r).map((_,i) => i).filter(i => !isPartial(r,i)).map(i => ({label:lab(r,i,F.month), a:num(val(r,i,F.cnt)), b:num(val(r,i,F.booked))})),
-   { series:[{key:'a',label:'Leads',color:'#3F6B8A',fmt:v=>Math.round(v).toLocaleString('en-US')},{key:'b',label:'Booked leads',color:'#E8940A',fmt:v=>Math.round(v).toLocaleString('en-US')}], fmtL:v=>Math.round(v).toLocaleString('en-US'), aria:'Leads and booked leads by month' }) }
+   { series:[{key:'a',label:'Leads',color:css('--s1'),fmt:v=>Math.round(v).toLocaleString('en-US')},{key:'b',label:'Booked leads',color:css('--demo-highlight'),fmt:v=>Math.round(v).toLocaleString('en-US')}], fmtL:v=>Math.round(v).toLocaleString('en-US'), aria:'Leads and booked leads by month' }) }
 function campTypes(){ const r = S['By Campaign Type'], el = $('c-type'); if (stateMsg(el, r)) return;
   pairBars(el, rowsOf(r).map((x,i) => ({ label:x[F.ctype], a:num(x[F.cost]), b:num(x[F.val]), textA:compact(num(x[F.cost]),true), textB:compact(num(x[F.val]),true)+' · '+dec(num(x[F.ros]),1)+'x',
      tip:x[F.ctype]+': spend '+money(num(x[F.cost]))+', booking value '+money(num(x[F.val]))+', '+pct(num(x[F.ltb]))+' lead-to-booking',
      onClick:() => openFollowup({type:'Campaign Type',name:x[F.ctype],region:regionName(),label:'Booking value per $ spent',value:num(x[F.ros]),fmt:v=>dec(v,1)+'x',opener:el.querySelectorAll('rect')[i*2]}) })),
-   { aLabel:'Marketing spend', bLabel:'Attributed booking value', aColor:'#6F8397', bColor:'#006D7A', aria:'Spend and booking value by campaign type' }) }
+   { aLabel:'Marketing spend', bLabel:'Attributed booking value', aColor:css('--s4'), bColor:css('--demo-accent'), aria:'Spend and booking value by campaign type' }) }
 function segments(){ const r = S['By Segment'], el = $('c-seg'); if (stateMsg(el, r)) return;
-  hbarChart(el, rowsOf(r).map((x,i) => ({ label:x[F.seg].replace(/^(Traveler|Advisor) - /,'').replace(/ \((Active|Prospect|At Risk|Lapsed)\)$/,'') + ' · ' + x[F.life], value:num(x[F.ltb]), color:x[F.stype]==='Advisor'?'#006D7A':'#3F6B8A', text:pct(num(x[F.ltb]))+' · eng '+pct(num(x[F.eng])),
+  hbarChart(el, rowsOf(r).map((x,i) => ({ label:x[F.seg].replace(/^(Traveler|Advisor) - /,'').replace(/ \((Active|Prospect|At Risk|Lapsed)\)$/,'') + ' · ' + x[F.life], value:num(x[F.ltb]), color:x[F.stype]==='Advisor'?css('--demo-accent'):css('--s1'), text:pct(num(x[F.ltb]))+' · eng '+pct(num(x[F.eng])),
      tip:x[F.seg]+': '+pct(num(x[F.ltb]))+' lead-to-booking, '+pct(num(x[F.eng]))+' engaged, avg score '+dec(num(x[F.aeng]),1),
      onClick:() => openFollowup({type:'Segment',name:x[F.seg],region:regionName(),label:'Lead-to-booking rate',value:num(x[F.ltb]),fmt:pct,opener:el.querySelectorAll('rect')[i]}), aria:'Log a follow-up for '+x[F.seg] })),
    { aria:'Lead-to-booking rate by segment', labelWidth:215, rightWidth:130 }) }
 function funnel(){ const r = S['Funnel'], el = $('c-funnel'); if (stateMsg(el, r)) return; const x = r.rows[0], t = num(x[F.cnt]);
-  hbarChart(el, [['Leads',t,'#6F8397'],['Qualified',num(x[F.qual]),'#3F6B8A'],['Booked',num(x[F.booked]),'#006D7A']].map(a => ({label:a[0],value:a[1],color:a[2],text:a[1].toLocaleString('en-US')+' ('+pct(a[1]/(t||1))+')'})), { aria:'Lead funnel', labelWidth:90 }) }
+  hbarChart(el, [['Leads',t,css('--s4')],['Qualified',num(x[F.qual]),css('--s1')],['Booked',num(x[F.booked]),css('--demo-accent')]].map(a => ({label:a[0],value:a[1],color:a[2],text:a[1].toLocaleString('en-US')+' ('+pct(a[1]/(t||1))+')'})), { aria:'Lead funnel', labelWidth:90 }) }
 function table(){ const r = S['Top Campaigns']; if (!ready(r)) { renderTable({status: r && r.status==='error' ? 'Couldn’t load this table.' : 'Loading…'}); return }
   renderTable({ rows:rowsOf(r), name:x => x[F.ccode], note:'Top 25 campaigns by attributed booking value.',
    cols:[{k:F.ccode,l:'Campaign'},{k:F.cname,l:'Name'},{k:F.ctype,l:'Type'},{k:F.cnt,l:'Leads',n:1,f:v=>num(v).toLocaleString('en-US')},{k:F.booked,l:'Booked',n:1,f:v=>num(v).toLocaleString('en-US')},{k:F.cost,l:'Spend',n:1,f:v=>money(num(v))},{k:F.val,l:'Booking value',n:1,f:v=>money(num(v))},{k:F.ros,l:'Value per $',n:1,f:v=>dec(num(v),1)+'x'},{act:1,l:'Action'}],

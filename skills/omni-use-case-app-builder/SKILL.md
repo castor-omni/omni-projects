@@ -34,24 +34,29 @@ Only if something fails or behaves oddly: `omni agent-help`. Tell the user plain
 
 If Omni's `omni-model-explorer`, `omni-model-builder`, `omni-content-builder` skills are installed, prefer them for model and content detail; this skill adds orchestration, synthetic data, branding, and gates. Work in `./omni-demo-build/<use-case-slug>/` (slugs never contain the customer's name).
 
-## Step 1: Intake (ask once, in one message, then wait)
+## Step 1: Intake (one plain-text message, then wait)
 
-Use AskUserQuestion if available, else plain text. Ask for:
+Do **not** use AskUserQuestion for intake: it can't take free text. Send this fill-in template as a normal message and wait. Accept anything: filled fields, a rough paragraph, or just names. Infer the rest.
 
-1. **Use cases** (one or many). Per use case:
-   - **Name**
-   - **Primary persona and decision**: who looks at the app and the one decision it should support (e.g. "VP Sales: which regions to coach this quarter")
-   - **3 to 5 questions** it should answer
-   - **Writeback intent** (optional): what action a viewer takes from a row, and what it should record (e.g. "assign a coaching task, with owner and note")
-2. **The customer's website URL** (colors, type feel, radius only; their name will not appear).
-3. **Shared model and existing topics** (optional): model name/ID and any topics to reuse, extend, or avoid.
+```
+Use case 1
+  Name:
+  Primary persona and decision (who uses it, what it helps them decide):
+  3 to 5 questions it should answer:
+  Writeback action (optional):
+(add more use cases the same way)
 
-Defaults when blank, stated back in one line instead of asking again:
-- Only a use-case name: propose persona, decision, and questions; ask them to correct.
-- **No writeback intent: infer one** from persona + decision + use case: the action that persona would take on the decision, 2 to 4 modal fields (an action select tailored to the decision, priority, note), a `<use-case>_actions` CSV, and which chart or table rows open it. Show it in the Step 7 proposal.
+Customer website URL (required, or describe the look instead):
+  If there's no URL, describe colors, type feel, and corner style (e.g. "deep green + gold, serif headings, sharp corners").
+Shared model / existing topics to reuse or avoid (optional):
+```
+
+Rules:
+- **Brand source is always required: a URL, or a written description of colors / type feel / corners.** Ask every run. Never reuse a previous run's `brand.json` or palette, and never fall back to a built-in palette; there is none. If they give neither, ask again once, then stop.
+- Infer anything missing and state it back in one line for correction: persona, decision, and questions from the name; for blank writeback intent, the action that persona would take on the decision (2 to 4 modal fields: tailored action select, priority, note; a `<use-case>_actions` CSV; which chart or table rows open it), shown in the Step 7 proposal.
 - No model given: the single SHARED model (ask only if several). No topics given: audit in Step 2.
 
-Save answers to `omni-demo-build/plan.md`.
+Save answers to `omni-demo-build/plan.md` (never the customer's name).
 
 ## Step 2: Audit the shared model
 
@@ -81,12 +86,12 @@ Read `references/omni-modeling.md`.
 5. `omni models validate <branch model id>`. Known harmless flag: `uploaded_table_in_join` on every uploaded view (queries across the joins still run and the merge succeeds); prove it with step 6, mention it in Step 7. Fix any other error.
 6. For each use-case question run an `omni query run` on the branch model (`resultType: json`, `modelId` inside `query`).
 
-## Step 6: Extract the brand
+## Step 6: Derive the brand (fresh every run)
 
-```bash
-python3 <skill-dir>/scripts/extract_brand.py "<url>" > omni-demo-build/brand.json
-```
-Style tokens only (top colors, neutrals, fonts, radius, text-on-primary). Choose the palette per `references/palette-and-proposal.md`. If the fetch is thin or blocked, use web fetch for CSS variables / `theme-color` and tell the user it's best-effort. Never store the customer's name or URL in generated files.
+- **URL given:** `python3 <skill-dir>/scripts/extract_brand.py "<url>" > omni-demo-build/brand.json` (style tokens only). If the fetch is thin or blocked, use web fetch for CSS variables / `theme-color` and say it's best-effort.
+- **Description given (no URL):** build the palette directly from the user's words (colors, type feel, corner style); ask for hex values only if a color is too vague to choose.
+
+Either way, choose the palette per `references/palette-and-proposal.md` and pass it in every app's `spec.palette` (`build_app.py` refuses to build without it). Never store the customer's name or URL in generated files.
 
 ## Step 7: Propose the apps (hard gate)
 
@@ -127,5 +132,5 @@ In order: apps (names, URLs); writeback tables (name, columns, which rows/bars o
 - `references/data-design.md`, `references/omni-modeling.md`: synthetic data rules; YAML patterns and pitfalls.
 - `references/palette-and-proposal.md`: palette selection, proposal template, design guidelines.
 - `references/app-design.md`: binding API, spec format, writeback, verification checklist.
-- `assets/shell.css`, `assets/shell.js`, `assets/example/`: app shell (charts, table, modal, filters, writeback) and a worked example.
+- `assets/shell.css`, `assets/shell.js`, `assets/example/`: app shell (charts, table, modal, filters, writeback; no built-in colors) and a worked example (placeholder palette).
 - `scripts/`: `build_app.py`, `publish_app.py`, `preview_app.py`, `validate_csvs.py`, `extract_brand.py`.

@@ -1,14 +1,14 @@
 # Palette, proposal, and design guidelines
 
-## Turning brand.json into a palette
+## Turning brand.json (or a written description) into a palette
 
 `scripts/extract_brand.py` gives you candidate chromatic colors with counts, neutrals, a `theme_color` if the site declares one, CSS variables whose names look like brand tokens, font stacks, a typical corner radius, and the contrast ratio of white and black text on the top color.
 
-Pick, in this order of trust:
+If the user gave a description instead of a URL, derive each item below from their words. Pick, in this order of trust:
 
 1. **primary**: a brand-named CSS variable, else `theme_color`, else the most frequent saturated color.
 2. **accent**: the next most prominent chromatic color that differs from primary by at least ~40° of hue or is clearly lighter or darker. If the brand is monochrome, derive an accent by shifting primary's lightness.
-3. **surface / background / text**: a near-white and near-black from the site's neutrals when they exist. Otherwise use `#FFFFFF`, `#F6F7F9`, and `#111827`.
+3. **surface / background / text**: a near-white and near-black from the site's neutrals when they exist. Otherwise pick a neutral near-white surface, a slightly tinted background, and a near-black text that suits the brand's temperature.
 4. **chart series**: 6 to 8 colors. Start with primary and accent, then add tints and shades and a few harmonious hues. Neighbors in the series must be visibly different, and every one must be readable on the surface color.
 5. **sequential ramp** (for heatmaps and intensity): white or surface to primary, 5 stops.
 6. **semantic**: positive, negative, and warning colors. Use conventional green, red, and amber, nudged toward the brand's temperature. Don't use the brand primary for "bad".

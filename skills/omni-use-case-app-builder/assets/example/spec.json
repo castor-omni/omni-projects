@@ -1,0 +1,120 @@
+{
+ "slug": "example-campaigns",
+ "title": "Marketing Campaign and Engagement Overview",
+ "subtitle": "Campaign and event performance, lead-to-booking attribution, and traveler and advisor engagement",
+ "model_id": "<SHARED_MODEL_ID>",
+ "fu_table": "marketing_actions",
+ "actions": [
+  "Reallocate budget",
+  "Scale up this campaign",
+  "Pause and review",
+  "Re-engage this segment",
+  "Build a follow-up audience",
+  "Share results with leadership"
+ ],
+ "kpis": 4,
+ "filters_html": "<label>Region<select id=\"f-region\"><option value=\"\">All regions</option></select></label><label>Audience type<select id=\"f-aud\"><option value=\"\">Travelers and advisors</option></select></label><label>Comparison window<select id=\"win\"><option value=\"3\">Last 3 months</option><option value=\"6\">Last 6 months</option><option value=\"12\">Last 12 months</option></select></label>",
+ "cards_html": "\n  <section class=\"grid2\">\n    <div class=\"card\"><h2>Leads and bookings by month</h2><div class=\"hint\">Excludes the current month (month-to-date)</div><div class=\"chart\" id=\"c-trend\"></div></div>\n    <div class=\"card\"><h2>Spend vs booking value by campaign type</h2><div class=\"hint\">Click a bar to log a follow-up for that campaign type</div><div class=\"chart\" id=\"c-type\"></div></div>\n  </section>\n  <section class=\"grid2\">\n    <div class=\"card\"><h2>Segment conversion and engagement</h2><div class=\"hint\">Lead-to-booking rate; blue = traveler segments, teal = advisor segments. Click a bar to log a follow-up</div><div class=\"chart\" id=\"c-seg\"></div></div>\n    <div class=\"card\"><h2>Lead funnel</h2><div class=\"hint\">All leads in the current filters</div><div class=\"chart\" id=\"c-funnel\"></div></div>\n  </section>",
+ "table_html": "<h2 style=\"margin:0;font-size:16px\">Top campaigns</h2>",
+ "js_file": "app.js",
+ "queries": [
+  {
+   "name": "Monthly",
+   "table": "mkt_fact_leads",
+   "topic": "marketing_performance",
+   "fields": [
+    "mkt_fact_leads.created_date[month]",
+    "mkt_fact_leads.count",
+    "mkt_fact_leads.booked_leads",
+    "mkt_fact_leads.qualified_leads",
+    "mkt_fact_leads.total_attributed_value",
+    "mkt_fact_leads.total_cost"
+   ],
+   "sorts": [
+    {
+     "column_name": "mkt_fact_leads.created_date[month]",
+     "sort_descending": false
+    }
+   ],
+   "limit": 60
+  },
+  {
+   "name": "By Campaign Type",
+   "table": "mkt_fact_leads",
+   "topic": "marketing_performance",
+   "fields": [
+    "mkt_dim_campaigns.campaign_type",
+    "mkt_fact_leads.count",
+    "mkt_fact_leads.booked_leads",
+    "mkt_fact_leads.lead_to_booking_rate",
+    "mkt_fact_leads.total_cost",
+    "mkt_fact_leads.total_attributed_value",
+    "mkt_fact_leads.cost_per_booking",
+    "mkt_fact_leads.return_on_spend"
+   ],
+   "sorts": [
+    {
+     "column_name": "mkt_fact_leads.total_attributed_value",
+     "sort_descending": true
+    }
+   ],
+   "limit": 20
+  },
+  {
+   "name": "By Segment",
+   "table": "mkt_fact_leads",
+   "topic": "marketing_performance",
+   "fields": [
+    "mkt_dim_segments.segment_name",
+    "mkt_dim_segments.segment_type",
+    "mkt_dim_segments.lifecycle_stage",
+    "mkt_fact_leads.count",
+    "mkt_fact_leads.engagement_rate",
+    "mkt_fact_leads.lead_to_booking_rate",
+    "mkt_fact_leads.avg_engagement"
+   ],
+   "sorts": [
+    {
+     "column_name": "mkt_fact_leads.lead_to_booking_rate",
+     "sort_descending": true
+    }
+   ],
+   "limit": 20
+  },
+  {
+   "name": "Funnel",
+   "table": "mkt_fact_leads",
+   "topic": "marketing_performance",
+   "fields": [
+    "mkt_fact_leads.count",
+    "mkt_fact_leads.qualified_leads",
+    "mkt_fact_leads.booked_leads"
+   ],
+   "sorts": [],
+   "limit": 5
+  },
+  {
+   "name": "Top Campaigns",
+   "table": "mkt_fact_leads",
+   "topic": "marketing_performance",
+   "fields": [
+    "mkt_dim_campaigns.campaign_code",
+    "mkt_dim_campaigns.campaign_name",
+    "mkt_dim_campaigns.campaign_type",
+    "mkt_fact_leads.count",
+    "mkt_fact_leads.booked_leads",
+    "mkt_fact_leads.total_cost",
+    "mkt_fact_leads.total_attributed_value",
+    "mkt_fact_leads.return_on_spend"
+   ],
+   "sorts": [
+    {
+     "column_name": "mkt_fact_leads.total_attributed_value",
+     "sort_descending": true
+    }
+   ],
+   "limit": 25
+  }
+ ],
+ "palette": {}
+}

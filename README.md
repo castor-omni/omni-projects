@@ -9,6 +9,7 @@ A personal development repo for Castor Estrada at [Omni](https://omni.co). It's 
 | Path | What it is |
 |---|---|
 | `control-center/` | A home base for running prospect trials (POCs). Runs as a Claude artifact and pulls from connected Slack, Gmail, Calendar, Fathom and Omni. See its own [README](control-center/README.md). |
+| `skills/omni-use-case-app-builder/` | A Claude Code skill that builds branded Omni demo apps for business use cases from synthetic data, using the Omni CLI. Reuses existing shared-model topics or generates CSVs, builds a topic on a branch, asks for approval, then publishes Omni Apps themed with a prospect's website colors (never their name), each with CSV writeback. Intake asks for use cases (persona and decision, optional writeback intent), the website URL, and optionally the shared model and topics. Scripts build, preview and publish the app. See [`SKILL.md`](skills/omni-use-case-app-builder/SKILL.md). |
 | `omni/` | Omni semantic model files (YAML) synced from Omni models: views, topics and relationships for the MotherDuck, Snowflake and modeling-exercise connections. |
 
 ## Getting Started
@@ -18,6 +19,7 @@ A personal development repo for Castor Estrada at [Omni](https://omni.co). It's 
 - Git
 - An Omni account with access to the relevant models (for the files in `omni/`)
 - Claude, with the connectors listed in `control-center/README.md` (for the control center)
+- The Omni CLI (`omni`), Python 3 and Claude Code (for the app-builder skill)
 
 ### Installation
 
@@ -30,6 +32,7 @@ cd omni-projects
 ## Usage
 
 - **Model files:** open the YAML under `omni/` in your editor, or sync the folder with an Omni model through its Git integration. Each folder maps to a connection or model, with `*.view.yaml`, `*.topic.yaml`, `relationships.yaml` and `model.yaml` files.
+- **App-builder skill:** copy `skills/omni-use-case-app-builder/` into `~/.claude/skills/` (or a project's `.claude/skills/`), then ask Claude to "build a demo for [use case]" or run `/omni-use-case-app-builder`.
 - **Control center:** follow the setup steps in [`control-center/README.md`](control-center/README.md).
 
 ## Development

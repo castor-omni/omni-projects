@@ -97,21 +97,21 @@ Either way, choose the palette per `references/palette-and-proposal.md` and pass
 
 Per `references/palette-and-proposal.md`: one block per use case (generic title, persona and decision, topic and key fields, KPIs, visuals, interactions, hex palette, questions answered, **Writeback line**). Use the compact table form for three or more apps; add ASCII wireframes if asked or for one to two apps.
 
-Present all together, then ask (AskUserQuestion or text): **Approve all and merge the branch** / **Approve with changes** / **Skip some**. State plainly that approving merges branch `<name>` into the shared model, listing new views and topics, and mention the `uploaded_table_in_join` flag. Data/topic changes go on the branch, then re-propose. Silence or ambiguity isn't approval.
+Present all together, then ask (AskUserQuestion or text): **Approve all and merge the branch** / **Approve and build on the branch (no merge)** / **Approve with changes** / **Skip some**. State plainly that merging puts branch `<name>` into the shared model, listing new views and topics, and mention the `uploaded_table_in_join` flag. Data/topic changes go on the branch, then re-propose. Silence or ambiguity isn't approval. If the user asks mid-run to build on the branch instead of merging, that is the no-merge path.
 
-## Step 8: Merge and build
+## Step 8: Merge (or not) and build
 
-1. `omni models merge-branch <branch model id>`; confirm the topic exists on the shared model.
+1. **Merge path:** `omni models merge-branch <branch model id>`; confirm the topic exists on the shared model. **No-merge path:** skip the merge; set `spec.branch_id` to the branch model ID and keep `spec.model_id` as the SHARED model ID (documents can't be created on a branch model ID). The app runs against the unmerged branch (or that the app runs on the unmerged branch); tell the user it keeps working only while the branch exists, and offer the merge as a later step.
 2. For each approved app, in parallel subagents when there are several (each returns only the app URL and verification results). Follow `references/app-design.md`:
    - Write `spec.json` + `app.js` (app-specific rendering; start from `assets/example/`), then `python3 <skill-dir>/scripts/build_app.py spec.json`.
    - Optional local check: `python3 <skill-dir>/scripts/preview_app.py <dir> <model-id>`, open `preview.html`.
    - **8b writeback + publish in one command:** `python3 <skill-dir>/scripts/publish_app.py <dir> <fu_table>` (create doc, upload CSV to the workbook model, csv + read-back tabs, publish, write the view with `primary_key` and the `Uploaded CSVs` topic on the current workbook model).
-3. Verify each app: published HTML equals local `app.html` (`omni documents get-app <id>`), every query tab returns rows (including `Follow-ups`), forbidden-name scan: `python3 <skill-dir>/scripts/validate_csvs.py <dir> --forbid "..." --scan-only`.
+3. Verify each app: published HTML equals local `app.html` (`omni documents get-app <id>`), every query tab returns rows (including `Follow-ups`; when re-running a tab with `omni query run` on the no-merge path, move `query.branch_id` to a top-level `branchId`), forbidden-name scan: `python3 <skill-dir>/scripts/validate_csvs.py <dir> --forbid "..." --scan-only`.
 4. If you can't push or publish programmatically, leave `app.html` and give manual steps; don't claim it's live.
 
 ## Step 9: Report
 
-In order: apps (names, URLs); writeback tables (name, columns, which rows/bars open the modal, and that the save wasn't exercised if you couldn't sign in); topics used (new/existing); views and uploads; merged branch; things needing attention (failed checks, guesses, font fallback, synthetic-scale caveats). Cleanup if wanted: `omni uploads list --search-term "<slug>"` then `omni uploads delete`; remove topic/view YAML on a new branch. Don't clean up unasked.
+In order: apps (names, URLs); writeback tables (name, columns, which rows/bars open the modal, and that the save wasn't exercised if you couldn't sign in); topics used (new/existing); views and uploads; merged branch (or that the app runs on the unmerged branch); things needing attention (failed checks, guesses, font fallback, synthetic-scale caveats). Cleanup if wanted: `omni uploads list --search-term "<slug>"` then `omni uploads delete`; remove topic/view YAML on a new branch. Don't clean up unasked.
 
 ## When things go wrong
 

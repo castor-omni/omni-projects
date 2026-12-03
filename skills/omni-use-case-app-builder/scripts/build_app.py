@@ -5,7 +5,8 @@ Usage: python3 build_app.py <spec.json> [--out DIR]
 
 spec.json keys:
   slug, title, subtitle            generic text (never a customer name)
-  model_id                         model the document is created on (the shared model after merge)
+  model_id                         the SHARED model id the document is created on (documents can't be built on a branch model id)
+  branch_id                        optional: branch model id. Every query tab gets query.branch_id so the app runs against the unmerged branch
   fu_table                         writeback CSV table name, e.g. "marketing_actions"
   actions                          list of strings for the modal's Action select
   kpis                             number of KPI tiles (ids k0..kN)
@@ -29,9 +30,10 @@ REQ = {"calculations": [], "column_totals": {}, "fill_fields": [], "filters": {}
 REQUIRED_VARS = ['--demo-primary','--demo-primary-text','--demo-accent','--demo-highlight','--demo-surface','--demo-bg','--demo-text','--demo-muted','--demo-border','--demo-good','--demo-bad','--demo-radius','--demo-heading','--demo-body','--s1','--s2','--s3','--s4','--s5']
 CSV_HEADER = 'followup_id,created_at,created_by_email,entity_type,entity_name,region,action,priority,note,metric_label,metric_value,status'
 
-def query_tab(q):
-    return {"name": q["name"], "type": "query", "query": dict(REQ, table=q["table"], join_paths_from_topic_name=q["topic"],
-            fields=q["fields"], sorts=q.get("sorts", []), limit=q.get("limit", 500))}
+def query_tab(q, branch_id=None):
+    qq = dict(REQ, table=q["table"], join_paths_from_topic_name=q["topic"], fields=q["fields"], sorts=q.get("sorts", []), limit=q.get("limit", 500))
+    if branch_id: qq["branch_id"] = branch_id   # run against an unmerged branch
+    return {"name": q["name"], "type": "query", "query": qq}
 
 def build(spec, base):
     css = (A / 'shell.css').read_text()
@@ -105,7 +107,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('spec'); ap.add_argument('--out')
     a = ap.parse_args(); sp = Path(a.spec).resolve(); spec = json.loads(sp.read_text())
     out = Path(a.out).resolve() if a.out else sp.parent; out.mkdir(parents=True, exist_ok=True)
-    html = build(spec, sp.parent); tabs = [query_tab(q) for q in spec['queries']]
+    html = build(spec, sp.parent); tabs = [query_tab(q, spec.get('branch_id')) for q in spec['queries']]
     (out / 'app.html').write_text(html)
     (out / 'queries.json').write_text(json.dumps(tabs))
     body = {"modelId": spec['model_id'], "name": spec['title'], "description": "Synthetic demo. " + spec['subtitle'] + ".",

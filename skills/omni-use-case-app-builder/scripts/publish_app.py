@@ -39,7 +39,8 @@ def main():
     up = omni('uploads', 'create', '--model-id', w0, '--file', str(d / f'{table}.csv'), '--view-name', table)
     assert up.get('viewCreated'), up
     n = len(body['queryPresentations']['data'])
-    csvq = dict(body['queryPresentations']['data']['1']['query'], fields=[], table='', sorts=[], limit=1000)
+    csvq = {k: v for k, v in body['queryPresentations']['data']['1']['query'].items() if k != 'branch_id'}   # writeback tabs never run against a branch
+    csvq.update(fields=[], table='', sorts=[], limit=1000)
     rq = dict(csvq, fields=[f'{table}.{c}' for c in FU_FIELDS] + [f'{table}.created_at[second]'], table=table, join_paths_from_topic_name=table, limit=500,
               sorts=[{"column_name": f'{table}.created_at[second]', "sort_descending": True}])
     omni('documents', 'v2-patch-draft', ident, body={"queryPresentations": {"data": {

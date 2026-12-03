@@ -15,6 +15,9 @@ Inside `omni.ready.then(...)`: `omni.query('<tab>').onData(res => ...)` with `re
 
 Palette: `spec.palette` is **required** (there are no built-in colors; `build_app.py` exits if keys are missing; the full key list is at the top of that script). Set (e.g. `--demo-primary`, `--demo-accent`, `--demo-text`, `--demo-bg`, `--demo-radius`, `--demo-heading`, `--demo-body`, chart colors `--s1..--s5`) from the chosen palette; series colors in `app.js` should be the chosen hexes. Fonts are system stacks only.
 
+## Building on an unmerged branch (no-merge option)
+Set `spec.branch_id` (branch model ID) and keep `spec.model_id` as the SHARED model ID. `build_app.py` adds `query.branch_id` to every data tab; the writeback CSV tabs stay on the workbook model. `omni query run` rejects a nested `branch_id`: pass it as top-level `branchId` when re-running a tab. The app depends on the branch continuing to exist; merging later makes it permanent.
+
 ## Writeback (required)
 Every app lets a viewer act on a detail row and saves it to a CSV table. The action and fields come from the persona/decision (or the user's writeback intent), not a generic form: tailor `spec.actions`, the modal's context line, and which metric is recorded.
 

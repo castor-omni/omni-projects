@@ -15,7 +15,8 @@ def raw(field, v):
 d, model = Path(sys.argv[1]), sys.argv[2]
 out = {}
 for q in json.loads((d / 'queries.json').read_text()):
-    body = {"query": dict(q['query'], modelId=model), "resultType": "json"}
+    qq = {k: v for k, v in q['query'].items() if k != 'branch_id'}   # <model_id> may itself be the branch model; nested branch_id is rejected by `query run`
+    body = {"query": dict(qq, modelId=model), "resultType": "json"}
     o = subprocess.run(['omni', 'query', 'run', '--body', json.dumps(body), '--compact'], capture_output=True, text=True)
     try: data = json.loads(o.stdout)
     except Exception: print(q['name'], 'ERR', (o.stdout or o.stderr)[:200]); data = []

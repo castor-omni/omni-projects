@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BR = () => parseFloat(getComputedStyle(document.body).getPropertyValue('--demo-bar-radius')) || 2;
 const num = v => { const n = Number(v); return isNaN(n) ? 0 : n };
 const compact = (n, money) => { if (n == null || isNaN(n)) return '—'; const a = Math.abs(n), s = n < 0 ? '−' : '', p = money ? '$' : '';
   if (a >= 1e9) return s+p+(a/1e9).toFixed(2).replace(/\.?0+$/,'')+'B';
@@ -32,7 +33,30 @@ function delta(a, b, o){ o = o || {}; if (b == null || !isFinite(b) || (!o.rate 
   const d = o.rate ? (a - b) : (a - b) / Math.abs(b), up = d >= 0, good = o.inverse ? !up : up;
   const t = o.rate ? (up?'+':'−') + Math.abs(d*100).toFixed(1) + ' pts' : spct(d);
   return '<div class="delta"><b class="'+(good?'up':'down')+'">'+(up?'▲ ':'▼ ')+t+'</b> '+esc(o.vs || 'vs prior period')+'</div>' }
-function tile(id, label, value, d, extra){ $(id).innerHTML = '<div class="label">'+esc(label)+'</div><div class="val">'+value+'</div>'+(d||'')+(extra?'<div class="extra">'+extra+'</div>':'') }
+function tile(id, label, value, d, extra, detail){ const el = $(id); el.innerHTML = '<div class="label">'+esc(label)+'</div><div class="val">'+value+'</div>'+(d||'')+(extra?'<div class="extra">'+extra+'</div>':'')+(detail?'<div class="more">View details ›</div>':'');
+  if (detail){ el.classList.add('clickable'); el.setAttribute('tabindex','0'); el.setAttribute('role','button'); el.setAttribute('aria-label', label+': view details');
+    el.onclick = () => openDetail(Object.assign({opener:el}, detail())); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click() } } } }
+
+/* ---- KPI drilldown: breakdown table + paged underlying records (top 100) ----
+   detail() returns { title, subtitle, breakdown:{title, cols:[{l,k,n,f}], rows}, records:{title, cols, rows, ctx?:row=>followupCtx} } */
+const KD = { spec:null, page:0, size:10 };
+function kdTable(cols, rows, withAct){
+  return '<div class="tablewrap"><table><thead><tr>'+cols.map(c => '<th class="'+(c.n?'n':'')+'">'+esc(c.l)+'</th>').join('')+(withAct?'<th>Action</th>':'')+'</tr></thead><tbody>'
+   + (rows.length ? rows.map((r,i) => '<tr>'+cols.map(c => '<td class="'+(c.n?'n':'')+'">'+esc(c.f ? c.f(r[c.k], r) : r[c.k])+'</td>').join('')+(withAct?'<td><button type="button" class="btn sm" data-ri="'+i+'">Follow up</button></td>':'')+'</tr>').join('') : '<tr><td class="state" colspan="'+(cols.length+(withAct?1:0))+'">No rows for these filters.</td></tr>')
+   + '</tbody></table></div>';
+}
+function renderDetail(){
+  const s = KD.spec, b = s.breakdown, r = s.records, d = $('kd'); let h = '<div><h2 id="kd-title">'+esc(s.title)+'</h2><div class="kd-sub">'+esc(s.subtitle||'')+'</div></div>';
+  if (b) h += '<div><h3>'+esc(b.title||'Breakdown')+'</h3>'+kdTable(b.cols, b.rows)+'</div>';
+  if (r){ const n = r.rows.length, pages = Math.max(1, Math.ceil(n/KD.size)), a = KD.page*KD.size, rows = r.rows.slice(a, a+KD.size);
+    h += '<div><h3>'+esc(r.title||'Underlying records')+' (top '+n+')</h3>'+kdTable(r.cols, rows, !!r.ctx)+'<div class="pager"><span>'+(n ? (a+1)+'–'+Math.min(n,a+KD.size)+' of '+n : '0 records')+'</span><button type="button" class="btn ghost sm" id="kd-prev"'+(KD.page<=0?' disabled':'')+'>Previous</button><button type="button" class="btn ghost sm" id="kd-next"'+(KD.page>=pages-1?' disabled':'')+'>Next</button></div></div>'; }
+  h += '<div class="actions"><button type="button" class="btn" id="kd-close">Close</button></div>';
+  d.querySelector('.kd-body').innerHTML = h;
+  $('kd-close').onclick = closeDetail; if ($('kd-prev')) { $('kd-prev').onclick = () => { KD.page--; renderDetail() }; $('kd-next').onclick = () => { KD.page++; renderDetail() } }
+  if (r && r.ctx) d.querySelectorAll('button[data-ri]').forEach(btn => btn.onclick = () => { const row = r.rows[KD.page*KD.size + Number(btn.dataset.ri)]; closeDetail(true); openFollowup(Object.assign({opener:KD.spec.opener}, r.ctx(row))) });
+}
+function openDetail(spec){ KD.spec = spec; KD.page = 0; renderDetail(); const d = $('kd'); if (!d.open) d.showModal(); $('kd-close').focus() }
+function closeDetail(skipFocus){ const d = $('kd'); if (d.open) d.close(); if (skipFocus !== true && KD.spec && KD.spec.opener && KD.spec.opener.focus) KD.spec.opener.focus() }
 
 /* ---- line chart (rows are plain objects) ---- */
 function lineChart(el, rows, o){
@@ -68,7 +92,7 @@ function hbarChart(el, items, o){
   items.forEach((it,i) => { const yy = 4+i*rh, v = it.value, xa = Math.min(x0, X(v)), w = Math.max(1, Math.abs(X(v) - x0));
     let color = it.color || o.color || css('--demo-primary'); if (o.diverging) color = ((v >= 0) === !!o.goodPositive) ? css('--demo-good') : css('--demo-bad');
     svgEl(svg,'text',{x:ml-8,y:yy+rh/2+3,'text-anchor':'end','font-size':12,fill:css('--demo-text')},String(it.label).length > 34 ? String(it.label).slice(0,33)+'…' : it.label);
-    const b = svgEl(svg,'rect',{x:xa,y:yy+3,width:w,height:rh-10,rx:2,fill:color});
+    const b = svgEl(svg,'rect',{x:xa,y:yy+3,width:w,height:rh-10,rx:BR(),fill:color});
     svgEl(svg,'text',{x:(o.diverging?ml+pw+10:(v<0?xa-6:xa+w+6)),y:yy+rh/2+3,'text-anchor':(o.diverging||v>=0)?'start':'end','font-size':11,fill:css('--demo-muted')},it.text || '');
     if (it.onClick) clickable(b, it.onClick, it.aria || ('Log a follow-up for '+it.label));
     b.addEventListener('mousemove', e => showTip(el,t,e,it.tip || (it.label+': '+(it.text||'')))); b.addEventListener('mouseleave', () => t.hidden = true) });
@@ -82,7 +106,7 @@ function pairBars(el, items, o){
   const max = niceMax(Math.max(1e-9, ...items.map(i => Math.max(i.a, i.b)))), svg = svgEl(el,'svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':o.aria||'Comparison bars'}), t = tip(el);
   items.forEach((it,i) => { const yy = 4+i*rh;
     svgEl(svg,'text',{x:ml-8,y:yy+rh/2+3,'text-anchor':'end','font-size':12,fill:css('--demo-text')},String(it.label).length>34?String(it.label).slice(0,33)+'…':it.label);
-    const ba = svgEl(svg,'rect',{x:ml,y:yy+4,width:Math.max(1,it.a/max*pw),height:11,rx:2,fill:o.aColor}), bb = svgEl(svg,'rect',{x:ml,y:yy+18,width:Math.max(1,it.b/max*pw),height:11,rx:2,fill:o.bColor});
+    const ba = svgEl(svg,'rect',{x:ml,y:yy+4,width:Math.max(1,it.a/max*pw),height:11,rx:BR(),fill:o.aColor}), bb = svgEl(svg,'rect',{x:ml,y:yy+18,width:Math.max(1,it.b/max*pw),height:11,rx:BR(),fill:o.bColor});
     svgEl(svg,'text',{x:ml+it.a/max*pw+6,y:yy+13,'font-size':10.5,fill:css('--demo-muted')},it.textA||''); svgEl(svg,'text',{x:ml+it.b/max*pw+6,y:yy+27,'font-size':10.5,fill:css('--demo-muted')},it.textB||'');
     [ba,bb].forEach(b => { if (it.onClick) clickable(b, it.onClick, 'Log a follow-up for '+it.label); b.addEventListener('mousemove', e => showTip(el,t,e,it.tip||it.label)); b.addEventListener('mouseleave', () => t.hidden = true) }) });
 }
@@ -148,6 +172,7 @@ function boot(){
     const first = CFG.queries.find(q => !(f.skip||[]).includes(q)), cur = first && omni.query(first).filters && omni.query(first).filters[(f.fieldFor && f.fieldFor[first]) || f.field];
     if (cur) { S['f_'+f.id] = cur; sel.value = cur } sel.onchange = e => setFilterValue(f.id, e.target.value) });
   if ($('win')) $('win').onchange = e => { S.win = Number(e.target.value); CFG.render() };
+  $('kd').addEventListener('cancel', () => { if (KD.spec && KD.spec.opener && KD.spec.opener.focus) setTimeout(() => KD.spec.opener.focus(), 0) });
   $('fu-form').onsubmit = saveFollowup; $('fu-cancel').onclick = closeFollowup;
   $('fu').addEventListener('cancel', () => { if (fuCtx && fuCtx.opener && fuCtx.opener.focus) setTimeout(() => fuCtx.opener.focus(), 0) });
   $('q').oninput = e => { TBL.search = e.target.value; renderTable() };

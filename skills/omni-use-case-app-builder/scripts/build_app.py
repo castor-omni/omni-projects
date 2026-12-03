@@ -19,6 +19,7 @@ spec.json keys:
                                    --demo-primary --demo-primary-text --demo-accent --demo-highlight --demo-surface --demo-bg
                                    --demo-text --demo-muted --demo-border --demo-good --demo-bad --demo-radius
                                    --demo-heading --demo-body --s1 ... --s5
+  style                            optional look preset: classic (default) | soft | modern | executive
   palette_dark                     optional overrides applied when the viewer is in dark mode
 Outputs in --out (default: spec dir): app.html, doc_body.json, queries.json, <fu_table>.csv
 """
@@ -49,6 +50,8 @@ def build(spec, base):
     kp = ''.join(f'<div class="card kpi" id="k{i}"></div>' for i in range(spec['kpis']))
     opts = ''.join(f'<option>{a}</option>' for a in spec['actions'])
     t = spec['title']
+    if spec.get('style', 'classic') not in ('classic', 'soft', 'modern', 'executive'):
+        sys.exit('spec.style must be classic, soft, modern or executive')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,7 +60,7 @@ def build(spec, base):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>{css}</style>
 </head>
-<body>
+<body class="look-{spec.get('style','classic')}">
 <div class="page">
   <header class="top">
     <div><h1>{t}</h1><div class="sub">{spec['subtitle']}</div></div>
@@ -79,6 +82,8 @@ def build(spec, base):
     <ul class="log" id="log"><li class="state">Loading…</li></ul>
   </section>
 </div>
+
+<dialog id="kd" aria-labelledby="kd-title"><div class="kd-body"></div></dialog>
 
 <dialog id="fu" aria-labelledby="fu-title">
   <form method="dialog" id="fu-form">

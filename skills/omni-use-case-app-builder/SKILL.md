@@ -48,12 +48,14 @@ Use case 1
 
 Customer website URL (required, or describe the look instead):
   If there's no URL, describe colors, type feel, and corner style (e.g. "deep green + gold, serif headings, sharp corners").
+Look (optional): Classic, Soft, Modern or Executive (see below); or just describe the feel
 Shared model / existing topics to reuse or avoid (optional):
 ```
 
 Rules:
 - **Brand source is always required: a URL, or a written description of colors / type feel / corners.** Ask every run. Never reuse a previous run's `brand.json` or palette, and never fall back to a built-in palette; there is none. If they give neither, ask again once, then stop.
 - Infer anything missing and state it back in one line for correction: persona, decision, and questions from the name; for blank writeback intent, the action that persona would take on the decision (2 to 4 modal fields: tailored action select, priority, note; a `<use-case>_actions` CSV; which chart or table rows open it), shown in the Step 7 proposal.
+- **Look:** one of four presets (`spec.style`; definitions in `references/palette-and-proposal.md`). If not named, infer the closest from the brand description; if nothing suggests one, use **Classic**. Name it in the Step 7 proposal.
 - No model given: the single SHARED model (ask only if several). No topics given: audit in Step 2.
 
 Save answers to `omni-demo-build/plan.md` (never the customer's name).
@@ -95,7 +97,7 @@ Either way, choose the palette per `references/palette-and-proposal.md` and pass
 
 ## Step 7: Propose the apps (hard gate)
 
-Per `references/palette-and-proposal.md`: one block per use case (generic title, persona and decision, topic and key fields, KPIs, visuals, interactions, hex palette, questions answered, **Writeback line**). Use the compact table form for three or more apps; add ASCII wireframes if asked or for one to two apps.
+Per `references/palette-and-proposal.md`: one block per use case (generic title, persona and decision, topic and key fields, KPIs and what each KPI's drilldown shows, visuals, interactions, hex palette, look preset, questions answered, **Writeback line**). Use the compact table form for three or more apps; add ASCII wireframes if asked or for one to two apps.
 
 Present all together, then ask (AskUserQuestion or text): **Approve all and merge the branch** / **Approve and build on the branch (no merge)** / **Approve with changes** / **Skip some**. State plainly that merging puts branch `<name>` into the shared model, listing new views and topics, and mention the `uploaded_table_in_join` flag. Data/topic changes go on the branch, then re-propose. Silence or ambiguity isn't approval. If the user asks mid-run to build on the branch instead of merging, that is the no-merge path.
 
@@ -105,6 +107,7 @@ Present all together, then ask (AskUserQuestion or text): **Approve all and merg
 2. For each approved app, in parallel subagents when there are several (each returns only the app URL and verification results). Follow `references/app-design.md`:
    - Write `spec.json` + `app.js` (app-specific rendering; start from `assets/example/`), then `python3 <skill-dir>/scripts/build_app.py spec.json`.
    - Optional local check: `python3 <skill-dir>/scripts/preview_app.py <dir> <model-id>`, open `preview.html`.
+   - **Before publishing, ask the user: publish, or leave as a draft?** Always on the no-merge path; on the merge path the Step 7 approval covers publishing. Draft = add `--hold` to the command below.
    - **8b writeback + publish in one command:** `python3 <skill-dir>/scripts/publish_app.py <dir> <fu_table>` (create doc, upload CSV to the workbook model, csv + read-back tabs, publish, write the view with `primary_key` and the `Uploaded CSVs` topic on the current workbook model).
 3. Verify each app: published HTML equals local `app.html` (`omni documents get-app <id>`), every query tab returns rows (including `Follow-ups`; when re-running a tab with `omni query run` on the no-merge path, move `query.branch_id` to a top-level `branchId`), forbidden-name scan: `python3 <skill-dir>/scripts/validate_csvs.py <dir> --forbid "..." --scan-only`.
 4. If you can't push or publish programmatically, leave `app.html` and give manual steps; don't claim it's live.

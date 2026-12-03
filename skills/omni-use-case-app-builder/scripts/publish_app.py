@@ -3,6 +3,8 @@
 
 Usage: python3 publish_app.py <dir with doc_body.json + <fu_table>.csv> <fu_table>
 Prints the app identifier (also written to <dir>/identifier.txt). App URL: <base>/apps/<identifier>.
+With --hold: create the document and wire the writeback tabs but do NOT publish; prints the identifier. Publish later with
+`omni documents v2-publish-draft <id>` then `--fix-model <id>`. (--hold path is untested end to end.)
 Re-run only the model-fix part after later publishes with: python3 publish_app.py <dir> <fu_table> --fix-model <identifier>
 """
 import json, subprocess, sys, tempfile, os
@@ -46,6 +48,8 @@ def main():
     omni('documents', 'v2-patch-draft', ident, body={"queryPresentations": {"data": {
         str(n + 1): {"name": table, "type": "csv", "fileUploadId": up['id'], "query": csvq},
         str(n + 2): {"name": "Follow-ups", "type": "query", "topicName": table, "query": rq}}}})
+    if '--hold' in sys.argv:
+        (d / 'identifier.txt').write_text(ident); print(ident, '| left unpublished (--hold)'); return
     omni('documents', 'v2-publish-draft', ident)
     cur = fix_model(ident, table)   # model IDs rotate on publish: write view/topic to the current one
     (d / 'identifier.txt').write_text(ident)

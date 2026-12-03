@@ -47,8 +47,8 @@ tbody tr:hover td{background:color-mix(in srgb,var(--demo-primary) 8%,var(--demo
 .btn:hover:not(:disabled){filter:brightness(1.1)} .btn:disabled{opacity:.6;cursor:default}
 .btn.ghost{background:transparent;color:var(--demo-primary)}
 .btn.sm{padding:3px 10px;font-size:12px}
-dialog{border:1px solid var(--demo-border);border-radius:var(--demo-radius);background:var(--demo-surface);color:var(--demo-text);padding:0;width:min(480px,92vw);box-shadow:0 12px 40px rgba(0,17,65,.25)}
-dialog::backdrop{background:rgba(0,17,65,.45)}
+dialog{border:1px solid var(--demo-border);border-radius:var(--demo-radius);background:var(--demo-surface);color:var(--demo-text);padding:0;width:min(480px,92vw);box-shadow:0 12px 40px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog form{padding:20px;display:flex;flex-direction:column;gap:12px}
 dialog h2{font-family:var(--demo-heading);font-size:19px;margin:0}
 dialog .ctx{background:var(--demo-bg);border:1px solid var(--demo-border);border-radius:var(--demo-radius);padding:10px 12px;font-size:13px}
@@ -72,3 +72,31 @@ dialog .msg{font-size:13px;min-height:18px} dialog .msg.err{color:var(--demo-bad
 .good{color:var(--demo-good)} .bad{color:var(--demo-bad)}
 .seg button.on{background:var(--demo-primary);color:var(--demo-primary-text)}
 .card h2 small{font-family:var(--demo-body);font-size:11px;font-weight:600;color:var(--demo-muted);margin-left:8px;text-transform:uppercase;letter-spacing:.04em}
+
+.kpi.clickable{cursor:pointer;transition:border-color .15s}.kpi.clickable:hover{border-color:var(--demo-primary)}
+.kpi.clickable:focus-visible{outline:2px solid var(--demo-accent);outline-offset:2px}
+.kpi .more{font-size:11px;color:var(--demo-primary);margin-top:6px;font-weight:600}
+dialog#kd{width:min(900px,94vw);max-height:90vh}
+#kd .kd-body{padding:20px;display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto}
+#kd h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--demo-muted);margin:0 0 6px}
+#kd .kd-sub{color:var(--demo-muted);font-size:13px;margin-top:2px}
+#kd .tablewrap{max-height:none;border:1px solid var(--demo-border);border-radius:var(--demo-radius)}
+#kd th{cursor:default}
+#kd .pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;font-size:12px;color:var(--demo-muted);margin-top:6px}
+
+/* ---- look presets (body.look-<name>); default is classic = the rules above ---- */
+body.look-soft{--demo-radius:14px;--demo-bar-radius:6px}
+.look-soft .page{padding:28px 32px 48px}.look-soft .grid2,.look-soft .kpis{gap:18px}
+.look-soft .card{border-color:transparent;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.look-soft header.top{border-bottom:0}.look-soft .btn,.look-soft select,.look-soft input[type=search]{border-radius:999px}
+body.look-modern{--demo-radius:8px;--demo-bar-radius:3px}
+.look-modern .card{border-color:transparent}
+.look-modern .kpi{border-left:4px solid var(--demo-primary)}
+.look-modern header.top{border-bottom:1px solid var(--demo-border)}
+body.look-executive{--demo-radius:6px;--demo-bar-radius:4px}
+.look-executive .page{padding:24px 32px 56px}
+.look-executive header.top{background:var(--demo-primary);color:var(--demo-primary-text);padding:20px 24px;border:0;border-radius:var(--demo-radius)}
+.look-executive header.top .sub,.look-executive header.top .filters label{color:inherit;opacity:.85}
+.look-executive .kpi{background:transparent;border:0;padding:8px 6px}
+.look-executive .kpi .val{font-size:42px}
+.look-executive .grid2,.look-executive .kpis{gap:20px}

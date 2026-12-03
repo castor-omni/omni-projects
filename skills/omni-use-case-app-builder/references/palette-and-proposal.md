@@ -69,3 +69,15 @@ Keep wireframes simple and honest to what you can actually build. After all bloc
 - **Accessibility**: text contrast of at least 4.5:1, don't rely on color alone for status (add icon or label), visible focus outlines, buttons are real `<button>`s.
 - **Restraint**: one primary color doing the work, accent used sparingly for highlights.
 
+## Look presets (`spec.style`)
+
+Offer these four instead of individual settings. Each is a bundle of card style, corner radius, bar shape, spacing, header and KPI style, implemented as `body.look-<name>` rules in `assets/shell.css`. A preset sets the corner radius itself (the brand's radius in `--demo-radius` is overridden for Soft, Modern and Executive).
+
+| Preset | Look | Fits |
+| --- | --- | --- |
+| **classic** (default) | Bordered cards, sharp 2px corners from the palette's radius, square bars, underline header | Finance, enterprise, traditional brands |
+| **soft** | 14px rounded cards, light shadow, no hard borders, rounded bars, roomy spacing, pill buttons | Consumer, hospitality, wellness, friendly brands |
+| **modern** | 8px corners, borderless cards, colored left edge on KPI tiles, hairline header rule | SaaS, tech, product teams |
+| **executive** | Filled brand-color header band, large borderless KPI numbers, wide spacing | Leadership and board views |
+
+Choosing: honor a named preset; else infer from the brand description ("friendly" leans soft, "sharp/serious" classic, "clean/product" modern, "leadership/board" executive); else classic. Presets change styling only, not which cards exist.

@@ -13,7 +13,12 @@ Inside `omni.ready.then(...)`: `omni.query('<tab>').onData(res => ...)` with `re
 4. `scripts/publish_app.py <dir> <fu_table>` creates the document, handles the whole writeback wiring below, publishes, and prints the identifier. App URL: `<base>/apps/<identifier>`.
 5. Later HTML edits: `omni documents v2-patch-draft` to get a draft, `put-app <id> <draft>`, `v2-publish-draft <id>`, then `publish_app.py <dir> <fu_table> --fix-model <id>`.
 
+Look: `spec.style` = `classic` (default) | `soft` | `modern` | `executive` (see `references/palette-and-proposal.md`).
+
 Palette: `spec.palette` is **required** (there are no built-in colors; `build_app.py` exits if keys are missing; the full key list is at the top of that script). Set (e.g. `--demo-primary`, `--demo-accent`, `--demo-text`, `--demo-bg`, `--demo-radius`, `--demo-heading`, `--demo-body`, chart colors `--s1..--s5`) from the chosen palette; series colors in `app.js` should be the chosen hexes. Fonts are system stacks only.
+
+## KPI drilldown (default for every KPI tile)
+`tile(id, label, value, delta, extra, detail)`: pass a `detail` function and the tile becomes a button that opens the detail modal (`#kd`, built by `build_app.py`). `detail()` returns `{title, subtitle, breakdown:{title, cols, rows}, records:{title, cols, rows, ctx}}`: a breakdown table (reuse an existing by-dimension tab) plus the underlying records, top 100, 10 per page with Previous/Next. `records.ctx(row)` adds a Follow up button per record that opens the writeback modal. `omni query run` filters can't be guessed, so for record tabs add hidden 0/1 sort-helper dimensions in the model (e.g. `rec_churned`), query the helper plus the row fields sorted helper-desc then by size, `limit: 100`, and filter client-side by outcome. See `assets/example/` and the retention app pattern in `app.js`.
 
 ## Building on an unmerged branch (no-merge option)
 Set `spec.branch_id` (branch model ID) and keep `spec.model_id` as the SHARED model ID. `build_app.py` adds `query.branch_id` to every data tab; the writeback CSV tabs stay on the workbook model. `omni query run` rejects a nested `branch_id`: pass it as top-level `branchId` when re-running a tab. The app depends on the branch continuing to exist; merging later makes it permanent.

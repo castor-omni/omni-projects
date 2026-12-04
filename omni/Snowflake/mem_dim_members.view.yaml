@@ -1,0 +1,42 @@
+# Reference this view as mem_dim_members
+uploaded_table_name: mem_dim_members.csv::01464af6-9d48-4881-97c4-5b19468b2a1a
+
+dimensions:
+  member_id:
+    hidden: true
+    primary_key: true
+
+  member_code:
+    label: Member
+    description: De-identified member reference.
+
+  join_date:
+    label: Join Date
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  cohort_id:
+    hidden: true
+
+  channel_id:
+    hidden: true
+
+  region:
+    label: Region
+
+  topic_area:
+    label: Topic Area
+    description: The community area the member primarily follows.
+
+  membership_tier:
+    label: Membership Tier
+    description: Free, Supporter or Advocate.
+
+  campaign_code:
+    label: Acquisition Campaign
+    description: Marketing campaign credited with the signup. Joins to the shared
+      campaigns dimension.
+
+measures:
+  count:
+    label: Members
+    aggregate_type: count

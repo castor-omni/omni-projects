@@ -1132,3 +1132,51 @@
   join_type: always_left
   on_sql: ${ret_fact_renewals.plan_id} = ${ret_dim_plans.plan_id}
   relationship_type: many_to_one
+
+- join_from_view: mem_fact_member_months
+  join_to_view: mem_dim_members
+  join_type: always_left
+  on_sql: ${mem_fact_member_months.member_id} = ${mem_dim_members.member_id}
+  relationship_type: many_to_one
+
+- join_from_view: mem_fact_member_months
+  join_to_view: mem_dim_cohorts
+  join_type: always_left
+  on_sql: ${mem_fact_member_months.cohort_id} = ${mem_dim_cohorts.cohort_id}
+  relationship_type: many_to_one
+
+- join_from_view: mem_fact_member_months
+  join_to_view: mem_dim_channels
+  join_type: always_left
+  on_sql: ${mem_fact_member_months.channel_id} = ${mem_dim_channels.channel_id}
+  relationship_type: many_to_one
+
+- join_from_view: mem_fact_member_months
+  join_to_view: mkt_dim_campaigns
+  join_type: always_left
+  on_sql: ${mem_fact_member_months.campaign_code} = ${mkt_dim_campaigns.campaign_code}
+  relationship_type: many_to_one
+
+- join_from_view: stu_fact_claim_lines
+  join_to_view: stu_dim_studies
+  join_type: always_left
+  on_sql: ${stu_fact_claim_lines.study_id} = ${stu_dim_studies.study_id}
+  relationship_type: many_to_one
+
+- join_from_view: stu_fact_claim_lines
+  join_to_view: stu_dim_sites
+  join_type: always_left
+  on_sql: ${stu_fact_claim_lines.site_id} = ${stu_dim_sites.site_id}
+  relationship_type: many_to_one
+
+- join_from_view: stu_fact_claim_lines
+  join_to_view: stu_dim_segments
+  join_type: always_left
+  on_sql: ${stu_fact_claim_lines.segment_id} = ${stu_dim_segments.segment_id}
+  relationship_type: many_to_one
+
+- join_from_view: stu_dim_studies
+  join_to_view: stu_dim_partners
+  join_type: always_left
+  on_sql: ${stu_dim_studies.partner_id} = ${stu_dim_partners.partner_id}
+  relationship_type: many_to_one

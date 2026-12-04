@@ -1,0 +1,41 @@
+# Reference this view as stu_dim_studies
+uploaded_table_name: stu_dim_studies.csv::afec51d0-ed4d-4efb-a1a1-7675dccd977d
+
+dimensions:
+  study_id:
+    hidden: true
+    primary_key: true
+
+  study_code:
+    label: Study
+
+  partner_id:
+    hidden: true
+
+  phase:
+    label: Phase
+
+  therapeutic_area:
+    label: Therapeutic Area
+
+  target_enrollment:
+    label: Target Enrollment
+    format: number_0
+
+  study_start_date:
+    label: Study Start
+    timeframes: [ raw, date, month, quarter, year ]
+
+  study_status:
+    label: Study Status
+
+measures:
+  count:
+    label: Studies
+    aggregate_type: count
+
+  total_target_enrollment:
+    sql: ${target_enrollment}
+    label: Total Target Enrollment
+    format: number_0
+    aggregate_type: sum

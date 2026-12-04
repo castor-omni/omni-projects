@@ -1,0 +1,21 @@
+base_view: mem_fact_member_months
+label: Member Lifecycle
+group_label: Community
+description: Member acquisition, engagement, retention and churn. One row per
+  member per month, from their join month until they churn.
+
+joins:
+  mem_dim_members: {}
+  mem_dim_cohorts: {}
+  mem_dim_channels: {}
+  mkt_dim_campaigns: {}
+
+ai_context: |
+  Synthetic demo data covering Jul 2025 to Dec 2026. One row per member per active month.
+  A member is counted as Active This Month when they logged at least two sessions.
+  Monthly churn rate = churned members / members tracked in that month; retention is 1 minus that.
+  Acquisition Channel and Join Cohort are the two main ways to slice retention.
+  Acquisition Campaign joins to the shared campaigns dimension, so campaign attributes
+  such as type, channel and start date are available for before/after campaign analysis.
+  Active members peaked in Aug 2026 and have declined since; the decline is concentrated
+  in the Paid Social acquisition channel, which also carries the highest churn rate.

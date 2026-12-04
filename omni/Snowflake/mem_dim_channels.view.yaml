@@ -1,0 +1,23 @@
+# Reference this view as mem_dim_channels
+uploaded_table_name: mem_dim_channels.csv::be7a9118-ee06-49bc-9648-d68a42d63b51
+
+dimensions:
+  channel_id:
+    hidden: true
+    primary_key: true
+
+  channel_name:
+    label: Acquisition Channel
+    description: How the member first joined the community.
+
+  channel_group:
+    label: Channel Group
+    description: Paid, Unpaid or Partner.
+
+  cost_model:
+    label: Cost Model
+
+measures:
+  count:
+    label: Channels
+    aggregate_type: count

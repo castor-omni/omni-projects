@@ -1,0 +1,27 @@
+# Reference this view as stu_dim_sites
+uploaded_table_name: stu_dim_sites.csv::ff74b33b-e3a5-424c-828b-8c9c2713a0eb
+
+dimensions:
+  site_id:
+    hidden: true
+    primary_key: true
+
+  site_code:
+    label: Site
+
+  region:
+    label: Region
+
+  site_type:
+    label: Site Type
+
+  capacity_band:
+    label: Capacity Band
+
+  performance_tier:
+    label: Performance Tier
+
+measures:
+  count:
+    label: Sites
+    aggregate_type: count

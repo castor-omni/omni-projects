@@ -1,0 +1,116 @@
+# Reference this view as mem_fact_member_months
+uploaded_table_name: mem_fact_member_months.csv::89bc2d35-23ed-4b2e-a556-4ab95113f28b
+
+dimensions:
+  member_month_id:
+    hidden: true
+    primary_key: true
+
+  month_start:
+    label: Month
+    description: The activity month this snapshot covers.
+    timeframes: [ raw, date, month, quarter, year ]
+
+  member_id:
+    hidden: true
+
+  cohort_id:
+    hidden: true
+
+  channel_id:
+    hidden: true
+
+  campaign_code:
+    hidden: true
+
+  tenure_months:
+    label: Tenure (Months)
+    description: Months since the member joined, 0 in their first month.
+
+  sessions:
+    label: Sessions
+
+  posts_created:
+    label: Posts Created
+
+  replies_posted:
+    label: Replies Posted
+
+  active_days:
+    label: Active Days
+
+  engagement_score:
+    label: Engagement Score
+    format: number_0
+
+  is_active:
+    label: Active This Month
+
+  churned_flag:
+    label: Churned This Month
+
+measures:
+  count:
+    label: Member Months
+    aggregate_type: count
+
+  active_members:
+    sql: CASE WHEN ${is_active} THEN ${member_id} END
+    label: Active Members
+    format: number_0
+    description: Distinct members with at least two sessions in the month.
+    aggregate_type: count_distinct
+
+  churned_members:
+    sql: CASE WHEN ${churned_flag} THEN ${member_id} END
+    label: Churned Members
+    format: number_0
+    aggregate_type: count_distinct
+
+  tracked_members:
+    sql: ${member_id}
+    label: Tracked Members
+    format: number_0
+    aggregate_type: count_distinct
+
+  churn_rate:
+    sql: ${churned_members} / NULLIF(${tracked_members}, 0)
+    label: Churn Rate
+    format: percent_1
+    description: Churned members divided by members tracked. Grouped by Month this
+      is a monthly rate; grouped by any other field it is the share of tracked
+      members who churned across the period shown.
+
+  retention_rate:
+    sql: 1 - (${churned_members} / NULLIF(${tracked_members}, 0))
+    label: Retention Rate
+    format: percent_1
+
+  active_rate:
+    sql: ${active_members} / NULLIF(${tracked_members}, 0)
+    label: Active Rate
+    format: percent_1
+
+  total_sessions:
+    sql: ${sessions}
+    label: Total Sessions
+    format: number_0
+    aggregate_type: sum
+
+  avg_sessions:
+    sql: ${sessions}
+    label: Avg Sessions per Member Month
+    format: number_1
+    aggregate_type: average
+
+  avg_engagement:
+    sql: ${engagement_score}
+    label: Avg Engagement Score
+    format: number_1
+    aggregate_type: average
+
+  total_posts:
+    sql: ${posts_created}
+    label: Total Posts
+    format: number_0
+    aggregate_type: sum

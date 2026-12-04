@@ -1,0 +1,25 @@
+# Reference this view as stu_dim_segments
+uploaded_table_name: stu_dim_segments.csv::8509e786-ddaa-4c2d-ac6f-7102375002f0
+
+dimensions:
+  segment_id:
+    hidden: true
+    primary_key: true
+
+  segment_label:
+    label: Patient Segment
+    description: Age band and severity, de-identified.
+
+  age_band:
+    label: Age Band
+
+  severity_band:
+    label: Severity
+
+  treatment_history:
+    label: Treatment History
+
+measures:
+  count:
+    label: Segments
+    aggregate_type: count

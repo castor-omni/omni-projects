@@ -1,0 +1,135 @@
+# Reference this view as stu_fact_claim_lines
+uploaded_table_name: stu_fact_claim_lines.csv::7fbf5201-8ab5-4a19-b2a8-8f611b04da55
+
+dimensions:
+  claim_line_id:
+    hidden: true
+    primary_key: true
+
+  service_date:
+    label: Service Date
+    timeframes: [ raw, date, week, month, quarter, year ]
+
+  study_id:
+    hidden: true
+
+  site_id:
+    hidden: true
+
+  segment_id:
+    hidden: true
+
+  subject_ref:
+    label: Subject Reference
+    description: De-identified subject reference. Not a person identifier.
+
+  therapy_class:
+    label: Therapy Class
+
+  treatment_line:
+    label: Treatment Line
+
+  enrolled:
+    label: Enrolled
+
+  screen_fail_reason:
+    label: Screen Fail Reason
+    description: Empty when the subject enrolled.
+
+  days_to_enroll:
+    label: Days to Enroll
+    format: number_0
+
+  adherent:
+    label: Adherent
+
+  days_supply:
+    label: Days Supply
+    format: number_0
+
+  visits_completed:
+    label: Visits Completed
+    format: number_0
+
+  allowed_amount_usd:
+    label: Allowed Amount
+    format: usdcurrency_0
+
+  paid_amount_usd:
+    label: Paid Amount
+    format: usdcurrency_0
+
+measures:
+  count:
+    label: Claim Lines
+    aggregate_type: count
+
+  screened_subjects:
+    sql: ${subject_ref}
+    label: Subjects Screened
+    format: number_0
+    aggregate_type: count_distinct
+
+  enrolled_subjects:
+    sql: CASE WHEN ${enrolled} THEN ${subject_ref} END
+    label: Subjects Enrolled
+    format: number_0
+    aggregate_type: count_distinct
+
+  enrollment_rate:
+    sql: ${enrolled_subjects} / NULLIF(${screened_subjects}, 0)
+    label: Enrollment Rate
+    format: percent_1
+    description: Distinct subjects enrolled divided by subjects screened.
+
+  screen_fail_rate:
+    sql: 1 - (${enrolled_subjects} / NULLIF(${screened_subjects}, 0))
+    label: Screen Fail Rate
+    format: percent_1
+
+  adherent_subjects:
+    sql: CASE WHEN ${adherent} THEN ${subject_ref} END
+    label: Adherent Subjects
+    format: number_0
+    aggregate_type: count_distinct
+
+  adherence_rate:
+    sql: ${adherent_subjects} / NULLIF(${enrolled_subjects}, 0)
+    label: Adherence Rate
+    format: percent_1
+    description: Adherent subjects divided by enrolled subjects.
+
+  total_allowed:
+    sql: ${allowed_amount_usd}
+    label: Total Allowed Amount
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  total_paid:
+    sql: ${paid_amount_usd}
+    label: Total Paid Amount
+    format: usdcurrency_0
+    aggregate_type: sum
+
+  avg_paid_per_line:
+    sql: ${paid_amount_usd}
+    label: Avg Paid per Line
+    format: usdcurrency_0
+    aggregate_type: average
+
+  paid_ratio:
+    sql: ${total_paid} / NULLIF(${total_allowed}, 0)
+    label: Paid to Allowed Ratio
+    format: percent_1
+
+  avg_days_to_enroll:
+    sql: ${days_to_enroll}
+    label: Avg Days to Enroll
+    format: number_1
+    aggregate_type: average
+
+  avg_visits:
+    sql: ${visits_completed}
+    label: Avg Visits Completed
+    format: number_1
+    aggregate_type: average

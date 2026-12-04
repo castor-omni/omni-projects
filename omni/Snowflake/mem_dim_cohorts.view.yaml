@@ -1,0 +1,26 @@
+# Reference this view as mem_dim_cohorts
+uploaded_table_name: mem_dim_cohorts.csv::e63d6496-28e8-4e70-8f3e-ded9040faa1f
+
+dimensions:
+  cohort_id:
+    hidden: true
+    primary_key: true
+
+  cohort_label:
+    label: Join Cohort
+    description: The month a member joined, labelled by year and quarter.
+
+  cohort_month_start:
+    label: Cohort Month
+    timeframes: [ raw, date, month, quarter, year ]
+
+  cohort_year:
+    label: Cohort Year
+
+  cohort_quarter:
+    label: Cohort Quarter
+
+measures:
+  count:
+    label: Cohorts
+    aggregate_type: count

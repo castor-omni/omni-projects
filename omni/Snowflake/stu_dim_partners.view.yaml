@@ -1,0 +1,26 @@
+# Reference this view as stu_dim_partners
+uploaded_table_name: stu_dim_partners.csv::d3361c68-888a-4107-9ca0-207c878b0d2a
+
+dimensions:
+  partner_id:
+    hidden: true
+    primary_key: true
+
+  partner_code:
+    label: Partner
+    description: The life-sciences partner that owns the study. This is the tenant
+      key for the portal.
+
+  partner_tier:
+    label: Partner Tier
+
+  contract_type:
+    label: Contract Type
+
+  onboarded_year:
+    label: Onboarded Year
+
+measures:
+  count:
+    label: Partners
+    aggregate_type: count

@@ -1,0 +1,24 @@
+base_view: stu_fact_claim_lines
+label: Study Claims Insights
+group_label: Life Sciences
+description: Real-world claims activity by study, site and patient segment, with
+  screening, enrollment, adherence and cost. One row per claim line. Partner is
+  the tenant key.
+
+joins:
+  stu_dim_studies:
+    stu_dim_partners: {}
+  stu_dim_sites: {}
+  stu_dim_segments: {}
+
+ai_context: |
+  Synthetic demo data covering roughly 18 months to Dec 2026. One row per claim line.
+  Partner is the multi-tenant scoping key: every study belongs to exactly one partner,
+  so filtering or applying row-level access on Partner scopes the whole topic to one tenant.
+  Subject Reference is a de-identified code, never a person identifier.
+  Enrollment Rate = distinct subjects enrolled / distinct subjects screened.
+  Adherence Rate = adherent subjects / enrolled subjects, and applies to enrolled subjects only.
+  Screen Fail Reason is empty for enrolled subjects.
+  Known patterns in this data: Region South screens heavily but converts at a much lower rate;
+  therapy class TC-07 has markedly poor adherence across every partner; and one partner's
+  studies have slowed sharply in the trailing quarter versus its own history.

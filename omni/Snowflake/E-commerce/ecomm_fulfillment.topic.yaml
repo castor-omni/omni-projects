@@ -13,13 +13,14 @@ joins:
 ai_context: |
   You are an expert analyst covering both ecommerce revenue and fulfillment operations.
 
-  One row per order item (not per order) — an order can contain several items. Use omni_dbt_ecomm__order_items.count for item volume and COUNT DISTINCT of order_id only if asked about orders specifically.
+  One row per order item (not per order) — an order can contain several items. Use omni_dbt_ecomm__order_items.count for item volume and omni_dbt_ecomm__order_items.orders (distinct order_id) when asked about orders specifically.
 
   Core metrics:
-  - revenue or sales means omni_dbt_ecomm__order_items.total_revenue
-  - margin or profit means total_margin; margin_rate is margin as a share of revenue
-  - return_rate is the share of items returned; returned_count is the raw count
-  - average_time_to_ship is days from order creation to shipment, and only populates for shipped items
+  - revenue or sales means omni_dbt_ecomm__order_items.revenue, a plain sum of sale_price with no status filter, so Cancelled and Returned items are included. If the user wants net or completed revenue, also filter status to exclude Cancelled and Returned, and say so.
+  - margin or profit means omni_dbt_ecomm__order_items.total_margin; margin_rate is margin as a share of revenue
+  - return_rate is the share of items returned; returned_count is the raw count of returned items
+  - shipping_days is the average days from order creation to shipment, and only includes shipped items
+  - average_price is the average sale_price per item
 
   Fulfillment lifecycle: created_at, then shipped_at, then delivered_at, with returned_at for returns. The boolean flags is_shipped, is_delivered and is_returned are the reliable way to filter each stage; status carries Cancelled, Complete, Processing, Returned, Shipped.
 

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>File a GitHub Issue</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
+<style>
+:root { --app-font: 'Public Sans', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+body { font-family: var(--app-font); margin: 0; padding: 40px 32px; color: var(--color-text4); line-height: 1.4;
+  background-color: color-mix(in srgb, var(--color-text4) 1.5%, var(--color-background));
+  background-image: radial-gradient(color-mix(in srgb, var(--color-text4) 14%, transparent) 1px, transparent 1px); background-size: 20px 20px; }
+body.prefers-dark { background: var(--color-background); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.crumb { font-family: var(--mono); font-size: 12px; color: var(--color-text2); margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+.crumb b { font-weight: 500; color: var(--color-chart-1); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-text1); display: inline-block; }
+.dot.live { background: var(--color-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 20%, transparent); }
+.badge { flex: none; width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--color-chart-1); background: color-mix(in srgb, var(--color-chart-1) 12%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-chart-1) 25%, var(--color-border1)); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.actions { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.actions .msg { margin-top: 0; flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text2); background: color-mix(in srgb, var(--color-text4) 5%, var(--color-surface)); border: 1px solid var(--color-border1); border-radius: 6px; padding: 2px 8px; margin: 6px 0 16px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0; line-height: 1.2; }
+.sub { font-size: 14px; color: var(--color-text2); margin-top: 6px; }
+.card { background: var(--color-surface); border: 1px solid var(--color-border2); border-radius: 12px; padding: 0; overflow: hidden; box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text4) 6%, transparent), 0 8px 24px color-mix(in srgb, var(--color-text4) 5%, transparent); }
+.card-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--color-border1); background: color-mix(in srgb, var(--color-text4) 3%, var(--color-surface)); font-family: var(--mono); font-size: 12px; color: var(--color-text2); }
+.card-bar i { font-size: 15px; }
+.card-body { padding: 24px; }
+.kbd { margin-left: auto; font-family: var(--mono); font-size: 11px; border: 1px solid var(--color-border2); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--color-text2); }
+label { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text2); font-weight: 500; margin-bottom: 6px; }
+#owner, #repo, #labels, #assignees { font-family: var(--mono); font-size: 13px; }
+.field { margin-bottom: 16px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input, textarea { width: 100%; box-sizing: border-box; font-family: var(--app-font); font-size: 14px; color: var(--color-text4); background: color-mix(in srgb, var(--color-text4) 2%, var(--color-surface)); border: 1px solid var(--color-border2); border-radius: 8px; padding: 8px 12px; }
+input { height: 38px; }
+textarea { min-height: 140px; resize: vertical; }
+input:hover, textarea:hover { border-color: var(--color-border3); }
+input::placeholder, textarea::placeholder { color: var(--color-text1); }
+input:focus, textarea:focus { outline: 2px solid var(--color-chart-1); outline-offset: -1px; border-color: transparent; }
+button { display: inline-flex; align-items: center; gap: 8px; font-family: var(--app-font); font-size: 14px; font-weight: 500; height: 38px; padding: 0 18px; border-radius: 8px; border: 0; color: #fff; cursor: pointer;
+  background: color-mix(in oklch, var(--color-chart-1), black 30%); background: oklch(from var(--color-chart-1) min(l, 0.5) c h); }
+button { transition: background 150ms; }
+button:hover:not(:disabled) { background: color-mix(in oklch, var(--color-chart-1), black 45%); background: oklch(from var(--color-chart-1) min(l, 0.45) c h); }
+button:focus-visible { outline: 2px solid var(--color-chart-1); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+.readme-box { max-height: 640px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--color-border3) transparent; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+.hint { font-size: 12px; color: var(--color-text2); margin-top: 4px; }
+button.ghost { background: transparent; color: var(--color-text4); border: 1px solid var(--color-border2); height: 32px; padding: 0 12px; font-size: 13px; }
+button.ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--color-text4) 5%, var(--color-surface)); border-color: var(--color-border3); }
+.stack { display: grid; gap: 16px; }
+select { width: 100%; box-sizing: border-box; height: 38px; font-family: var(--mono); font-size: 13px; color: var(--color-text4); background: color-mix(in srgb, var(--color-text4) 2%, var(--color-surface)); border: 1px solid var(--color-border2); border-radius: 8px; padding: 0 10px; }
+#g-pick summary { cursor: pointer; }
+.g-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
+.g-label { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text2); margin-bottom: 8px; }
+.g-list { max-height: 320px; overflow: auto; display: grid; gap: 6px; align-content: start; scrollbar-width: thin; scrollbar-color: var(--color-border3) transparent; }
+label.g-item { display: flex; gap: 10px; align-items: flex-start; text-transform: none; letter-spacing: 0; font-family: var(--app-font); font-size: 14px; color: var(--color-text4); margin: 0; cursor: pointer; padding: 8px 10px; border: 1px solid var(--color-border1); border-radius: 8px; }
+label.g-item:hover { border-color: var(--color-border3); }
+.g-item input[type=checkbox] { width: 16px; height: 16px; padding: 0; margin-top: 2px; accent-color: var(--color-chart-1); flex: none; }
+.g-item small { display: block; font-family: var(--mono); font-size: 11px; color: var(--color-text2); margin-top: 2px; }
+.g-empty { font-size: 13px; color: var(--color-text2); padding: 8px 0; }
+.how { margin-top: 12px; border: 1px solid var(--color-border1); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.how summary { cursor: pointer; font-weight: 500; }
+.how p { margin: 8px 0 4px; color: var(--color-text2); }
+.how table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 12px; }
+.how th { text-align: left; font-weight: 500; color: var(--color-text2); border-bottom: 1px solid var(--color-border2); padding: 4px 8px 4px 0; }
+.how td { border-bottom: 1px solid var(--color-border1); padding: 4px 8px 4px 0; vertical-align: top; }
+.how td:first-child { white-space: nowrap; font-family: var(--mono); }
+.how pre { font-family: var(--mono); font-size: 12px; background: color-mix(in srgb, var(--color-text4) 6%, var(--color-surface)); border-radius: 6px; padding: 10px; margin: 6px 0; white-space: pre-wrap; }
+.g-cand { border: 1px solid var(--color-border1); border-radius: 8px; padding: 12px; }
+.g-cand-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.g-conf { font-family: var(--mono); font-size: 11px; color: var(--color-text2); }
+.g-cand-title { font-size: 14px; font-weight: 500; }
+.g-cand-src, .g-cand-why { font-size: 12px; color: var(--color-text2); margin-top: 2px; }
+.g-cand-actions { display: flex; gap: 8px; margin-top: 10px; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 11px; border-radius: 4px; padding: 1px 6px; border: 1px solid var(--color-border2); color: var(--color-text3); }
+.tag.t-bug { color: var(--color-critical); border-color: var(--color-critical); }
+.tag.t-feature { color: var(--color-chart-1); border-color: var(--color-chart-1); }
+.pv-repo { font-family: var(--mono); font-size: 12px; color: var(--color-text2); }
+.pv-title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin: 6px 0 10px; }
+.pv-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+@media (max-width: 900px) { .g-grid { grid-template-columns: minmax(0, 1fr); } }
+.msg { font-size: 14px; border-radius: 6px; padding: 10px 12px; margin-top: 16px; border: 1px solid var(--color-border1); }
+.msg.ok { color: var(--color-success); } .msg.err { color: var(--color-critical); }
+.msg a { color: inherit; font-weight: 600; }
+.readme { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.readme-box { padding: 20px 24px; }
+.readme h1, .readme h2, .readme h3 { font-weight: 500; line-height: 1.25; margin: 20px 0 8px; }
+.readme h1 { font-size: 20px; margin-top: 0; } .readme h2 { font-size: 16px; } .readme h3 { font-size: 14px; }
+.readme p, .readme ul, .readme ol { margin: 0 0 12px; }
+.readme a { color: var(--color-chart-1); }
+.readme code { font-size: 12px; background: color-mix(in srgb, var(--color-text4) 6%, var(--color-surface)); border-radius: 4px; padding: 1px 4px; }
+.readme pre { background: color-mix(in srgb, var(--color-text4) 6%, var(--color-surface)); border-radius: 6px; padding: 12px; overflow-x: auto; margin: 0 0 12px; }
+.readme pre code { background: none; padding: 0; }
+.readme table { border-collapse: collapse; width: 100%; font-size: 13px; margin-bottom: 12px; display: block; overflow-x: auto; }
+.readme th { text-align: left; font-weight: 500; color: var(--color-text2); border-bottom: 1px solid var(--color-border2); padding: 6px 12px 6px 0; }
+.readme td { border-bottom: 1px solid var(--color-border1); padding: 6px 12px 6px 0; vertical-align: top; }
+.card-sub { font-family: var(--mono); font-size: 12px; color: var(--color-text2); }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { body { padding: 16px; } .row { grid-template-columns: 1fr; } .actions { flex-direction: column; align-items: stretch; } }
+</style>
+<style>
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(8,10,16,.55); backdrop-filter: blur(3px); }
+.modal[hidden] { display: none; }
+.modal-card { width: min(720px, 100%); max-height: 86vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.35); }
+.modal-card .card-body { overflow-y: auto; }
+.conf-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.conf-row .hint { margin-right: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--color-border2); background: transparent; color: var(--color-text2); font: 500 12px var(--mono); cursor: pointer; }
+.chip[aria-pressed="true"] { background: color-mix(in srgb, var(--color-text4) 10%, var(--color-surface)); color: var(--color-text4); border-color: var(--color-text4); }
+.chip .n { opacity: .6; }
+/* layout: readme + tabs */
+.readme-card { margin-bottom: 16px; }
+.readme-card > summary { cursor: pointer; list-style: none; }
+.readme-card > summary::-webkit-details-marker { display: none; }
+.readme-card .chev { transition: transform .15s ease; }
+.readme-card[open] .chev { transform: rotate(90deg); }
+.readme-card .readme-box { max-height: 340px; overflow: auto; }
+.tabs { display: flex; align-items: flex-end; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--color-border2); }
+.tabs button.tab { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; margin-bottom: -1px; background: transparent !important; box-shadow: none !important; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--color-text2) !important; font: 500 13px var(--mono); cursor: pointer; }
+.tabs button.tab:hover { color: var(--color-text4) !important; }
+.tabs button.tab[aria-selected="true"] { color: var(--color-text4) !important; border-bottom-color: var(--color-text4); }
+.tabs .kbd { align-self: center; margin-left: auto; }
+.tab-n { font-size: 11px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--color-text4) 12%, transparent); }
+.tab-n:empty { display: none; }
+.tab-panel[hidden] { display: none; }
+/* GitHub-style preview */
+.gh-modal { width: min(940px, 100%); max-height: 88vh; display: flex; flex-direction: column; background: #fff; color: #1f2328; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.4); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+.gh-modal-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; background: #f6f8fa; border-bottom: 1px solid #d1d9e0; font-size: 12px; color: #59636e; }
+.gh-modal button.gh-close { margin-left: auto; width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent !important; box-shadow: none !important; border: 0; border-radius: 6px; color: #59636e !important; font-size: 16px; cursor: pointer; }
+.gh-modal button.gh-close:hover { background: #eaeef2 !important; }
+.gh { overflow-y: auto; }
+.gh-repo { padding: 16px 24px 10px; font-size: 16px; color: #59636e; display: flex; align-items: center; gap: 6px; }
+.gh-repo .o { color: #0969da; }
+.gh-repo b { color: #0969da; font-weight: 600; }
+.gh-nav { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid #d1d9e0; font-size: 14px; }
+.gh-nav span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px 10px; border-bottom: 2px solid transparent; color: #1f2328; }
+.gh-nav span.on { border-bottom-color: #fd8c73; font-weight: 600; }
+.gh-nav i { color: #59636e; }
+.gh-main { padding: 22px 24px 28px; }
+.gh-title { font-size: 28px; font-weight: 400; line-height: 1.25; margin: 0 0 8px; word-break: break-word; }
+.gh-num { color: #59636e; font-weight: 300; }
+.gh-state { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 16px; margin-bottom: 22px; border-bottom: 1px solid #d1d9e0; font-size: 14px; color: #59636e; }
+.gh-state b { color: #1f2328; }
+.gh-open { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px; background: #1f883d; color: #fff; font-weight: 500; }
+.gh-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 28px; }
+.gh-thread { display: flex; gap: 14px; align-items: flex-start; }
+.gh-av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #ddf4ff; color: #0969da; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; }
+.gh-av.sm { width: 20px; height: 20px; font-size: 10px; }
+.gh-comment { flex: 1; min-width: 0; border: 1px solid #b6e3ff; border-radius: 6px; }
+.gh-comment-head { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: #ddf4ff; border-bottom: 1px solid #b6e3ff; border-radius: 6px 6px 0 0; font-size: 14px; color: #59636e; }
+.gh-comment-head b { color: #1f2328; }
+.gh-badge { margin-left: auto; padding: 0 7px; border: 1px solid #b6e3ff; border-radius: 999px; font-size: 12px; line-height: 18px; }
+.gh-md { padding: 16px; font-size: 14px; line-height: 1.5; color: #1f2328; word-wrap: break-word; }
+.gh-md > :first-child { margin-top: 0; }
+.gh-md h1, .gh-md h2 { font-weight: 600; padding-bottom: .3em; border-bottom: 1px solid #d1d9e0; margin: 24px 0 16px; }
+.gh-md h1 { font-size: 2em; } .gh-md h2 { font-size: 1.5em; } .gh-md h3 { font-size: 1.25em; font-weight: 600; margin: 24px 0 16px; }
+.gh-md p, .gh-md ul, .gh-md ol { margin: 0 0 16px; }
+.gh-md ul, .gh-md ol { padding-left: 2em; }
+.gh-md li:has(> input[type=checkbox]) { list-style: none; margin-left: -1.5em; }
+.gh-md a { color: #0969da; text-decoration: none; }
+.gh-md code { background: #eff1f3; padding: .2em .4em; border-radius: 6px; font-size: 85%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.gh-md em { color: #59636e; }
+.gh-side-sec { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #d1d9e0; font-size: 12px; color: #59636e; }
+.gh-side-sec h4 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: #59636e; }
+.gh-label { display: inline-block; padding: 0 7px; margin: 0 4px 4px 0; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 20px; border: 1px solid transparent; }
+.gh-user { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: #1f2328; font-weight: 600; }
+@media (max-width: 720px) { .gh-layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="badge"><i class="ti ti-brand-github" aria-hidden="true"></i></div>
+    <div>
+      <h1>File a GitHub issue</h1>
+      <div class="sub" id="sub">Create a new issue in any repository you have access to.</div>
+      <div class="crumb"><span class="dot" id="dot"></span><span id="crumb"></span></div>
+    </div>
+  </div>
+  <details class="card readme-card" id="readme-card" open>
+    <summary class="card-bar"><i class="ti ti-chevron-right chev" aria-hidden="true"></i><i class="ti ti-book-2" aria-hidden="true"></i><span>README.md</span><span class="kbd" id="readme-sub" style="margin-left:auto">loading…</span></summary>
+    <div class="readme-box"><div class="readme" id="readme"></div></div>
+  </details>
+  <div class="card" id="issue-card">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" data-tab="new" aria-selected="true"><i class="ti ti-circle-dot" aria-hidden="true"></i>New issue</button>
+      <button type="button" class="tab" role="tab" data-tab="granola" aria-selected="false"><i class="ti ti-microphone-2" aria-hidden="true"></i>Source from Granola<span class="tab-n" id="tab-n"></span></button>
+      <span class="kbd">draft</span>
+    </div>
+  <div class="tab-panel" id="granola" data-panel="granola" hidden>
+    <div class="card-body">
+      <div class="actions" style="justify-content:flex-end;margin:0 0 8px"><button type="button" class="ghost" id="g-refresh"><i class="ti ti-refresh" aria-hidden="true"></i>Refresh notes</button></div>
+      <div class="g-grid">
+        <div>
+          <div class="g-label">1 · Scan recent notes</div>
+          <div class="field" style="margin-bottom:12px"><label for="g-days">Look back</label><select id="g-days"><option value="1">Last 1 day</option><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option></select></div>
+          <details id="g-pick"><summary class="hint">Optional: limit to specific notes</summary><div class="g-list" id="g-list" style="margin-top:8px"><div class="g-empty">Loading notes…</div></div></details>
+          <div class="actions" style="margin-top:12px"><button type="button" id="g-scan" disabled><i class="ti ti-wand" aria-hidden="true"></i>Find issues</button><span class="hint" id="g-status"></span></div>
+        </div>
+        <div>
+          <div class="g-label">2 · Proposed issues</div>
+          <div class="conf-row" id="conf-row"><span class="hint">Show confidence:</span>
+            <button type="button" class="chip" data-conf="high" aria-pressed="true">High <span class="n" id="n-high"></span></button>
+            <button type="button" class="chip" data-conf="medium" aria-pressed="true">Medium <span class="n" id="n-medium"></span></button>
+            <button type="button" class="chip" data-conf="low" aria-pressed="true">Low <span class="n" id="n-low"></span></button>
+          </div>
+          <div class="g-list" id="g-cands"><div class="g-empty">Nothing scanned yet. Choose a time range and click Find issues. Only proposed issues are shown, not your notes.</div></div>
+          <div class="hint" style="margin-top:8px">Notes can contain customer details. Review every draft before creating, especially in public repos.</div>
+          <details class="how" id="how-issues">
+            <summary>What counts as an issue?</summary>
+            <p>Each line in a note, bulleted or plain, is scored on its own. A line scoring 3 or more is proposed. Indented lines count as context for the line above. Only your typed notes and Granola's summary are read, not the transcript. Lines that are mostly a list of keywords are skipped.</p>
+            <table>
+              <tr><th>Signal</th><th>Points</th><th>Words or place</th></tr>
+              <tr><td>Heading</td><td>+2</td><td>Line sits under next steps, action items, follow-ups, to-dos, open items, blockers, risks, issues, bugs, asks or requests</td></tr>
+              <tr><td>Problem</td><td>+2 (+3 for two or more)</td><td>bug, broken, error, fail, crash, regression, not working, can't, cannot, blocked, blocking, blocker, outage, incorrect, wrong, null, timeout, slow, performance issue, issue, fix, fix asap, please fix, down, offline, unreachable, unavailable, not loading</td></tr>
+              <tr><td>Urgency</td><td>+1</td><td>asap, urgent, tomorrow, today, deadline, before the demo</td></tr>
+              <tr><td>Request</td><td>+2</td><td>feature request, would be great, wish list, nice to have, enhancement, support for, ability to, asked for, requested</td></tr>
+              <tr><td>Weak request</td><td>+1</td><td>build, add, roadmap, integrate</td></tr>
+              <tr><td>Task</td><td>+1</td><td>schedule, send, share, create, update, review, draft, prepare, set up, investigate, look into, reach out, confirm, or "Name to/will/should…"</td></tr>
+              <tr><td>Resolved</td><td>−3</td><td>fixed, resolved, shipped, done, completed, closed, merged, launched</td></tr>
+            </table>
+            <p>Confidence: 5+ high, 4 medium, 3 low. Type is whichever of bug, feature or task scores highest, which sets the label (bug, enhancement or task).</p>
+            <p>Example that triggers (scores 5, high, bug), with or without a bullet:</p>
+            <pre>Demo instance is down - need to reach out to Cade Austin to fix asap. Have a demo tomorrow.</pre>
+            <p>Example that does not trigger (no problem, request or task words):</p>
+            <pre>Had a good chat about onboarding.</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+  <form class="tab-panel" id="form" data-panel="new">
+    <div class="card-body">
+    <div class="row">
+      <div class="field"><label for="owner">Repository owner</label><input id="owner" required placeholder="e.g. octocat" value="castor-omni"></div>
+      <div class="field"><label for="repo">Repository name</label><input id="repo" required placeholder="e.g. hello-world" value="omni-projects"></div>
+    </div>
+    <div class="field"><label for="title">Title</label><input id="title" required placeholder="Short summary of the issue"></div>
+    <div class="field"><label for="body">Description</label><textarea id="body" placeholder="What happened? Steps to reproduce, expected behavior, links."></textarea></div>
+    <div class="row">
+      <div class="field"><label for="labels">Labels</label><input id="labels" placeholder="bug, enhancement"><div class="hint">Comma separated</div></div>
+      <div class="field"><label for="assignees">Assignees</label><input id="assignees" placeholder="username1, username2"><div class="hint">Comma separated GitHub usernames</div></div>
+    </div>
+    <div class="actions">
+      <button type="submit" id="submit"><i class="ti ti-circle-dot" aria-hidden="true"></i><span id="submit-label">Create issue</span></button>
+      <button type="button" class="ghost" id="preview" style="height:38px"><i class="ti ti-eye" aria-hidden="true"></i>Preview issue</button>
+      <div id="msg" role="status" hidden></div>
+    </div>
+    </div>
+  </form>
+  </div>
+  <div class="modal" id="preview-card" hidden role="dialog" aria-modal="true" aria-label="Issue preview">
+   <div class="gh-modal">
+    <div class="gh-modal-bar"><i class="ti ti-eye" aria-hidden="true"></i><span>Preview · not yet created on GitHub</span><button type="button" class="gh-close" id="pv-close" aria-label="Close preview"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="gh" id="preview-body"></div>
+   </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id)
+const msg = $('msg')
+const updateCrumb = () => { $('crumb').innerHTML = '<b>' + esc($('owner').value.trim() || 'owner') + '</b> / ' + esc($('repo').value.trim() || 'repo') + ' / issues / new' }
+console.assert(document.querySelector('#issue-card .tabs') && document.getElementById('readme-card'), '[omni-debug] tabbed layout rendered')
+const setTab = (t) => {
+  document.querySelectorAll('#issue-card .tab').forEach((b) => b.setAttribute('aria-selected', b.getAttribute('data-tab') === t ? 'true' : 'false'))
+  document.querySelectorAll('#issue-card .tab-panel').forEach((p) => { p.hidden = p.getAttribute('data-panel') !== t })
+  console.assert(!document.querySelector('#issue-card .tab-panel[data-panel="' + t + '"]').hidden, '[omni-debug] tab switched', t)
+}
+document.querySelector('#issue-card .tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) setTab(b.getAttribute('data-tab')) })
+console.assert(document.getElementById('how-issues'), '[omni-debug] issue rules explainer rendered')
+let connector = null
+let toolName = (n) => n
+const loadReadme = async () => {
+  const owner = $('owner').value.trim(), repo = $('repo').value.trim()
+  const out = $('readme'), sub = $('readme-sub')
+  if (!connector || !connector.connected || !owner || !repo) return
+  out.style.opacity = '.5'; sub.textContent = owner + '/' + repo
+  try {
+    const { content } = await omni.connector(connector.name, toolName('get_file_contents'), { owner, repo, path: 'README.md' })
+    let text = content.map((c) => c.text || (c.resource && c.resource.text) || '').filter(Boolean).join('\n')
+    text = text.replace(/^successfully downloaded text file[^\n]*\n+/i, '')
+    console.assert(text.length > 0, '[omni-debug] readme text length', text.length)
+    out.innerHTML = DOMPurify.sanitize(marked.parse(text))
+    out.querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener' })
+  } catch (err) {
+    out.textContent = ''
+    sub.textContent = err.code === 'not_connected' ? 'Connect GitHub in your Omni profile settings to see the README.' : 'Could not load the README for ' + owner + '/' + repo + ': ' + err.message
+  } finally { out.style.opacity = '' }
+}
+$('owner').addEventListener('input', updateCrumb); $('repo').addEventListener('input', updateCrumb)
+$('owner').addEventListener('change', () => loadReadme())
+$('repo').addEventListener('change', () => loadReadme())
+const list = (s) => s.split(',').map((x) => x.trim()).filter(Boolean)
+
+/* ---------- Preview ---------- */
+const formDraft = () => ({ owner: $('owner').value.trim(), repo: $('repo').value.trim(), title: $('title').value.trim(), body: $('body').value, labels: list($('labels').value), assignees: list($('assignees').value) })
+const ghLabel = (l) => {
+  const k = l.toLowerCase()
+  const known = { bug: ['#d73a4a', '#fff'], enhancement: ['#a2eeef', '#1f2328'], task: ['#0075ca', '#fff'], documentation: ['#0075ca', '#fff'], priority: ['#b60205', '#fff'] }
+  if (known[k]) return 'background:' + known[k][0] + ';color:' + known[k][1]
+  let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) % 360
+  return 'background:hsl(' + h + ' 70% 90%);color:hsl(' + h + ' 60% 28%);border-color:hsl(' + h + ' 50% 75%)'
+}
+const renderPreview = (d) => {
+  const author = d.owner || 'you'
+  const ini = (s) => esc((String(s)[0] || '?').toUpperCase())
+  const labels = d.labels.length ? d.labels.map((l) => '<span class="gh-label" style="' + ghLabel(l) + '">' + esc(l) + '</span>').join('') : '<span>None yet</span>'
+  const asg = d.assignees.length ? d.assignees.map((a) => '<div class="gh-user"><span class="gh-av sm">' + ini(a) + '</span>' + esc(a) + '</div>').join('') : '<span>No one assigned</span>'
+  const body = DOMPurify.sanitize(marked.parse(d.body && d.body.trim() ? d.body : '_No description provided._'))
+  $('preview-body').innerHTML = '<div class="gh-repo"><i class="ti ti-book-2" aria-hidden="true"></i><span class="o">' + esc(d.owner || 'owner') + '</span>/<b>' + esc(d.repo || 'repo') + '</b></div>' +
+    '<div class="gh-nav"><span><i class="ti ti-code" aria-hidden="true"></i>Code</span><span class="on"><i class="ti ti-circle-dot" aria-hidden="true"></i>Issues</span><span><i class="ti ti-git-pull-request" aria-hidden="true"></i>Pull requests</span><span><i class="ti ti-player-play" aria-hidden="true"></i>Actions</span></div>' +
+    '<div class="gh-main"><h2 class="gh-title">' + esc(d.title || 'Untitled issue') + ' <span class="gh-num">#new</span></h2>' +
+    '<div class="gh-state"><span class="gh-open"><i class="ti ti-circle-dot" aria-hidden="true"></i>Open</span><span><b>' + esc(author) + '</b> opened this issue just now · 0 comments</span></div>' +
+    '<div class="gh-layout"><div class="gh-thread"><span class="gh-av">' + ini(author) + '</span><div class="gh-comment"><div class="gh-comment-head"><b>' + esc(author) + '</b> commented just now<span class="gh-badge">Author</span></div><div class="gh-md">' + body + '</div></div></div>' +
+    '<aside><div class="gh-side-sec"><h4>Assignees</h4>' + asg + '</div><div class="gh-side-sec"><h4>Labels</h4>' + labels + '</div><div class="gh-side-sec"><h4>Projects</h4><span>None yet</span></div><div class="gh-side-sec" style="border:0"><h4>Milestone</h4><span>No milestone</span></div></aside></div></div>'
+  console.assert(document.querySelector('#preview-body .gh-open'), '[omni-debug] github-style preview rendered')
+  $('preview-body').querySelectorAll('a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener' })
+  $('preview-card').hidden = false
+  console.assert(!$('preview-card').hidden, '[omni-debug] preview modal opened')
+}
+$('preview').addEventListener('click', () => renderPreview(formDraft()))
+$('pv-close').addEventListener('click', () => { $('preview-card').hidden = true })
+$('preview-card').addEventListener('click', (e) => { if (e.target === $('preview-card')) $('preview-card').hidden = true })
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('preview-card').hidden = true })
+
+/* ---------- Granola ---------- */
+let granola = null, gMeetings = [], gCands = []
+const gTools = {}
+const gSel = new Set()
+const textOf = (r) => ((r && r.content) || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n')
+const decode = (s) => String(s || '').replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+const fit = (tool, args) => {
+  const props = tool && tool.inputSchema && tool.inputSchema.properties
+  if (!props) return args
+  const o = {}
+  Object.keys(args).forEach((k) => { if (k in props) o[k] = args[k] })
+  return o
+}
+const pick = (c, rxs) => { for (const rx of rxs) { const t = (c.tools || []).find((x) => rx.test(x.name)); if (t) return t } return null }
+const clean = (s) => String(s || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim()
+
+const parseMeetings = (text) => {
+  const out = []
+  const re = /<meeting\b([^>]*)>/g
+  let m
+  while ((m = re.exec(text))) {
+    const a = m[1]
+    const id = (/\bid="([^"]+)"/.exec(a) || [])[1]
+    const title = (/\btitle="([^"]*)"/.exec(a) || [])[1]
+    const at = (/\b(?:meeting_at|created_at)="([^"]*)"/.exec(a) || [])[1]
+    if (id) out.push({ id, title: decode(title || 'Untitled'), at: at || '' })
+  }
+  if (!out.length) {
+    try {
+      const j = JSON.parse(text)
+      const arr = Array.isArray(j) ? j : (j.meetings || j.items || [])
+      arr.forEach((x) => { const id = x.id || x.meeting_id || x.note_id; if (id) out.push({ id, title: x.title || 'Untitled', at: x.meeting_at || x.created_at || x.date || '' }) })
+    } catch (_) {}
+  }
+  return out
+}
+
+/* Rule-based proposal logic: section + keyword scoring, no model calls */
+const RX = {
+  section: /(next steps?|action items?|follow[- ]?ups?|to[- ]?dos?|open (questions|items)|blockers?|risks?|issues?|bugs?|asks?|requests?)/i,
+  bug: /\b(bugs?|broken|errors?|fail(?:s|ed|ing|ures?)?|crash(?:es|ed)?|regressions?|not working|doesn'?t work|can'?t|cannot|blocked|blocking|blockers?|outage|incorrect|wrong|nulls?|time-?outs?|slow|performance issues?|issues?|fix asap|please fix|fix(?:ing)?|down|offline|unreachable|unavailable|not loading)\b/gi,
+  urgent: /\b(asap|urgent(?:ly)?|tomorrow|today|deadline|before the demo)\b/i,
+  featureStrong: /\b(feature requests?|would be great|wish ?list|nice to have|enhancements?|support for|ability to|needs? to (?:build|add|support)|asked for|requested)\b/i,
+  featureWeak: /\b(build|add|roadmap|integrat(?:e|ion))\b/i,
+  task: /\b(to-?do|action|follow[- ]?up|schedule|send|share|create|update|review|draft|prepare|set up|investigate|look into|reach out|confirm)\b/i,
+  owner: /^([A-Z][a-z]+(?: [A-Z][a-z]+)?)\s+(?:to|will|should)\s/,
+  done: /\b(fixed|resolved|shipped|done|completed|closed|merged|launched)\b/i
+}
+const mkTitle = (t) => {
+  let x = t.replace(/^[A-Z][a-z]+(?: [A-Z][a-z]+)?:\s+/, '').split(/[.!?](?:\s|$)/)[0].trim()
+  if (x.length > 90) x = x.slice(0, 90).replace(/\s+\S*$/, '') + '…'
+  return x.charAt(0).toUpperCase() + x.slice(1)
+}
+const mkBody = (c, mt) => {
+  const L = ['## Context', c.text]
+  if (c.sub.length) L.push('', c.sub.map((s) => '- ' + s).join('\n'))
+  const o = RX.owner.exec(c.text)
+  if (o) L.push('', '**Owner mentioned:** ' + o[1])
+  L.push('', '## Source', '- Granola note: [' + mt.title + '](https://notes.granola.ai/d/' + mt.id + ')' + (mt.at ? ' · ' + mt.at.slice(0, 10) : ''))
+  if (c.section) L.push('- Section: ' + c.section)
+  L.push('', '## Next step', '- [ ] Confirm scope and owner')
+  return L.join('\n')
+}
+const score = (c, mt) => {
+  if (c.text.length < 12) return null
+  const full = [c.text].concat(c.sub).join(' ')
+  const why = []
+  let s = 0
+  if (RX.section.test(c.section)) { s += 2; why.push('under "' + c.section + '"') }
+  const w = { bug: 0, feature: 0, task: 0 }
+  const bugHits = (full.match(RX.bug) || []).length
+  if (c.text.split(',').length >= 5 && bugHits >= 4) return null
+  if (bugHits) { w.bug = bugHits > 1 ? 3 : 2; why.push('problem language') }
+  if (RX.urgent.test(full)) { s += 1; why.push('urgency') }
+  if (RX.featureStrong.test(full)) { w.feature = 2; why.push('request language') } else if (RX.featureWeak.test(full)) w.feature = 1
+  if (RX.task.test(full) || RX.owner.test(c.text)) { w.task = 1; why.push(RX.owner.test(c.text) ? 'owner + action' : 'action verb') }
+  s += w.bug + w.feature + w.task
+  if (RX.done.test(full)) { s -= 3; why.push('looks resolved') }
+  if (s < 3) return null
+  const type = Object.keys(w).sort((a, b) => w[b] - w[a])[0]
+  const t = w[type] > 0 ? type : 'task'
+  const labels = [t === 'bug' ? 'bug' : t === 'feature' ? 'enhancement' : 'task']
+  return { type: t, score: s, conf: s >= 5 ? 'high' : s === 4 ? 'medium' : 'low', why, title: mkTitle(c.text), body: mkBody(c, mt), labels, section: c.section, mt }
+}
+const extract = (raw, mt) => {
+  const text = raw.replace(/<known_participants[\s\S]*?<\/known_participants>/g, '').replace(/<\/?[a-z_]+[^>]*>/gi, '\n')
+  let section = '', cur = null
+  const out = []
+  const flush = () => { if (cur) { out.push(cur); cur = null } }
+  text.split('\n').forEach((ln) => {
+    const h = /^\s{0,3}#{1,6}\s+(.*)$/.exec(ln) || /^\s*\*\*([^*]+?)\*\*:?\s*$/.exec(ln)
+    if (h) { flush(); section = clean(h[1]); return }
+    const b = /^(\s*)(?:[-*•]|\d+[.)])\s+(.*)$/.exec(ln)
+    if (b) {
+      const indent = b[1].replace(/\t/g, '    ').length
+      if (cur && indent > cur.indent) { cur.sub.push(clean(b[2])); return }
+      flush(); cur = { indent, text: clean(b[2]), sub: [], section }
+      return
+    }
+    if (cur && ln.trim() && /^\s+/.test(ln)) { cur.sub.push(clean(ln)); return }
+    if (ln.trim()) { flush(); cur = { indent: 0, text: clean(ln), sub: [], section }; flush() }
+  })
+  flush()
+  return out.map((c) => score(c, mt)).filter(Boolean)
+}
+
+const extractSample = () => extract('Demo instance is down - need to reach out to Cade Austin to fix asap. Have a demo tomorrow.', { id: 'x', title: 't', at: '' })
+console.assert(extractSample().length === 1 && extractSample()[0].type === 'bug', '[omni-debug] plain line proposed as bug', JSON.stringify(extractSample().map((c) => [c.type, c.score])))
+const renderMeetings = () => {
+  const el = $('g-list')
+  if (!gMeetings.length) { el.innerHTML = '<div class="g-empty">No notes found in the last 30 days.</div>'; return }
+  el.innerHTML = gMeetings.map((m) => '<label class="g-item"><input type="checkbox" data-id="' + esc(m.id) + '"' + (gSel.has(m.id) ? ' checked' : '') + '><span>' + esc(m.title) + '<small>' + esc((m.at || '').slice(0, 10)) + '</small></span></label>').join('')
+}
+const gConf = new Set(['high', 'medium', 'low'])
+const renderCands = () => {
+  const el = $('g-cands')
+  $('tab-n').textContent = gCands.length ? String(gCands.length) : ''
+  ;['high', 'medium', 'low'].forEach((k) => { $('n-' + k).textContent = gCands.length ? gCands.filter((c) => c.conf === k).length : '' })
+  document.querySelectorAll('#conf-row .chip').forEach((b) => b.setAttribute('aria-pressed', gConf.has(b.getAttribute('data-conf')) ? 'true' : 'false'))
+  const vis = gCands.map((c, i) => ({ c, i })).filter((x) => gConf.has(x.c.conf))
+  if (gCands.length && !vis.length) { el.innerHTML = '<div class="g-empty">No matches at the selected confidence levels. Turn on another level above.</div>'; return }
+  if (!gCands.length) { el.innerHTML = '<div class="g-empty">No issue-like items found in those notes. Try other notes, or fill in the form by hand.</div>'; return }
+  el.innerHTML = vis.map(({ c, i }) => '<div class="g-cand"><div class="g-cand-top"><span class="tag t-' + c.type + '">' + esc(c.type) + '</span><span class="g-conf">' + esc(c.conf) + ' confidence</span></div><div class="g-cand-title">' + esc(c.title) + '</div><div class="g-cand-src">' + esc(c.mt.title) + (c.section ? ' · ' + esc(c.section) : '') + '</div><div class="g-cand-why">' + esc(c.why.join(' · ')) + '</div><div class="g-cand-actions"><button type="button" class="ghost" data-act="use" data-i="' + i + '"><i class="ti ti-arrow-bar-to-down" aria-hidden="true"></i>Use in form</button><button type="button" class="ghost" data-act="prev" data-i="' + i + '"><i class="ti ti-eye" aria-hidden="true"></i>Preview</button></div></div>').join('')
+}
+const fetchMeetings = async (days) => {
+  const from = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10)
+  const res = await omni.connector(granola.name, gTools.list.name, fit(gTools.list, { limit: 30, from_date: from, captured_by_me_only: true }))
+  const text = textOf(res).replace(/<upcoming_meetings\b[\s\S]*?<\/upcoming_meetings>/g, '')
+  const cutoff = Date.now() - days * 864e5
+  const found = parseMeetings(text).filter((m) => !/^evt_/.test(m.id)).filter((m) => !m.at || !(Date.parse(m.at) < cutoff))
+  console.assert(found.length >= 0, '[omni-debug] fetchMeetings found notes', days, found.length)
+  return found
+}
+const loadMeetings = async () => {
+  if (!granola) return
+  if (!gTools.list) { $('g-list').innerHTML = '<div class="g-empty">The Granola connector has no tool for listing notes.</div>'; return }
+  $('g-status').textContent = 'Loading notes…'
+  try {
+    gMeetings = await fetchMeetings(30)
+    const text = String(gMeetings.length)
+    console.assert(gMeetings.length > 0, '[omni-debug] granola parsed meetings', text.slice(0, 300))
+    renderMeetings()
+    $('g-status').textContent = ''
+  } catch (err) {
+    $('g-list').innerHTML = '<div class="g-empty">' + (err.code === 'not_connected' ? 'Connect Granola in your Omni profile settings to source issues from notes.' : 'Could not load notes: ' + esc(err.message)) + '</div>'
+    $('g-status').textContent = ''
+  }
+}
+const scanNotes = async () => {
+  const btn = $('g-scan')
+  if (!gTools.get || !gTools.list) return
+  btn.disabled = true; $('g-status').textContent = 'Reading notes…'
+  try {
+    if (!gSel.size) gMeetings = await fetchMeetings(Number($('g-days').value))
+    const ids = (gSel.size ? [...gSel] : gMeetings.map((m) => m.id)).slice(0, 20)
+    if (!ids.length) { gCands = []; renderCands(); $('g-status').textContent = 'No notes in that range'; return }
+    const props = (gTools.get.inputSchema && gTools.get.inputSchema.properties) || {}
+    const key = ['meeting_ids', 'note_ids', 'ids'].find((k) => k in props) || 'meeting_ids'
+    const texts = []
+    for (let i = 0; i < ids.length; i += 10) {
+      const r = await omni.connector(granola.name, gTools.get.name, fit(gTools.get, { [key]: ids.slice(i, i + 10) }))
+      texts.push(textOf(r))
+    }
+    const text = texts.join('\n')
+    const parts = text.split(/(?=<meeting\b)/).filter((p) => /^<meeting\b/.test(p))
+    const units = parts.length ? parts : [text]
+    const all = []
+    units.forEach((u) => {
+      const meta = parseMeetings(u)[0]
+      const mt = (meta && gMeetings.find((m) => m.id === meta.id || m.title === meta.title)) || meta || gMeetings.find((m) => m.id === ids[0]) || { id: ids[0], title: 'Granola note', at: '' }
+      extract(u, mt).forEach((c) => all.push(c))
+    })
+    const seen = new Set()
+    gCands = all.sort((a, b) => b.score - a.score).filter((c) => { const k = c.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true })
+    console.assert(text.length > 0, '[omni-debug] granola get text length', text.length)
+    console.assert(gCands.length > 0, '[omni-debug] scan proposed issues', gCands.length, ids.length, text.slice(0, 200))
+    renderCands()
+    $('g-status').textContent = gCands.length + ' proposed from ' + ids.length + ' note' + (ids.length === 1 ? '' : 's')
+  } catch (err) {
+    $('g-status').textContent = err.code === 'not_connected' ? 'Connect Granola in your Omni profile settings.' : 'Could not read notes: ' + err.message
+  } finally { btn.disabled = false }
+}
+const initGranola = (all) => {
+  try {
+    granola = all.find((c) => /granola/i.test(String(c.name) + ' ' + String(c.title || ''))) || null
+    if (!granola) { $('g-list').innerHTML = '<div class="g-empty">Granola is not available to apps in this workspace.</div>'; return }
+    if (!granola.connected) { $('g-list').innerHTML = '<div class="g-empty">Connect Granola in your Omni profile settings to source issues from notes.</div>'; return }
+    gTools.list = pick(granola, [/^list_meetings$/, /^search_meetings$/])
+    gTools.get = pick(granola, [/^get_meetings$/, /^get_meeting$/])
+    const names = (granola.tools || []).map((t) => t.name).join(',')
+    const keys = (t) => (t && t.inputSchema && t.inputSchema.properties) ? Object.keys(t.inputSchema.properties).join('|') : 'none'
+    console.assert(!!gTools.list && !!gTools.get, '[omni-debug] granola tools unresolved: ' + names + ' list=' + keys(gTools.list) + ' get=' + keys(gTools.get))
+    $('g-scan').disabled = !(gTools.list && gTools.get)
+  } catch (e) { $('g-list').innerHTML = '<div class="g-empty">' + esc(e.message) + '</div>' }
+}
+$('g-list').addEventListener('change', (e) => {
+  const id = e.target && e.target.getAttribute('data-id')
+  if (!id) return
+  if (e.target.checked) gSel.add(id); else gSel.delete(id)
+  $('g-scan').disabled = !gTools.get
+})
+$('g-pick').addEventListener('toggle', () => { if ($('g-pick').open && granola && granola.connected && !gMeetings.length) loadMeetings() })
+$('g-scan').addEventListener('click', scanNotes)
+$('conf-row').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip')
+  if (!b) return
+  const k = b.getAttribute('data-conf')
+  if (gConf.has(k)) gConf.delete(k); else gConf.add(k)
+  renderCands()
+  console.assert(document.querySelectorAll('#g-cands .g-cand').length <= gCands.length, '[omni-debug] confidence filter applied', [...gConf].join(','))
+})
+$('g-refresh').addEventListener('click', loadMeetings)
+$('g-cands').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]')
+  if (!b) return
+  const c = gCands[Number(b.getAttribute('data-i'))]
+  if (!c) return
+  if (b.getAttribute('data-act') === 'prev') { const d = formDraft(); renderPreview({ owner: d.owner, repo: d.repo, title: c.title, body: c.body, labels: c.labels, assignees: [] }); return }
+  $('title').value = c.title; $('body').value = c.body; $('labels').value = c.labels.join(', ')
+  setTab('new')
+  show('ok', 'Loaded from Granola. Review and edit, then create the issue.')
+})
+const show = (cls, html) => { msg.hidden = false; msg.className = 'msg ' + cls; msg.innerHTML = html }
+const esc0 = null
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+omni.ready.then(async () => {
+  try {
+    const all = await omni.connectors()
+    const hasTool = (c) => (c.tools || []).some((t) => /issue_write$/.test(t.name)) && (c.tools || []).some((t) => /get_file_contents$/.test(t.name))
+    const isGh = (c) => /github/i.test(String(c.name) + ' ' + String(c.title || ''))
+    connector = all.find((c) => hasTool(c)) || all.find((c) => isGh(c)) || null
+    console.assert(all.length > 0, '[omni-debug] connectors available', all.length)
+    if (!connector) show('err', 'GitHub is not available to apps in this workspace yet, so issues cannot be filed from here. An admin needs to enable the GitHub connector for apps.')
+    else if (!connector.connected) show('err', 'Connect GitHub in your Omni profile settings to file issues.')
+    else console.assert(true, '[omni-debug] github connector ready')
+    $('submit').disabled = !connector || !connector.connected
+    $('dot').classList.toggle('live', !!(connector && connector.connected)); updateCrumb()
+    console.assert(document.getElementById('crumb').textContent.length > 0, '[omni-debug] crumb rendered')
+    if (connector && connector.connected) { toolName = (n) => ((connector.tools || []).find((t) => t.name.endsWith(n)) || { name: n }).name; loadReadme() }
+    else $('readme-sub').textContent = 'GitHub is not connected, so the README cannot load.'
+    initGranola(all)
+  } catch (e) {
+    show('err', esc(e.message))
+    $('submit').disabled = true
+  }
+  console.assert(connector, '[omni-debug] github connector found', !!connector)
+})
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  if (!connector) return
+  const btn = $('submit')
+  btn.disabled = true; $('submit-label').textContent = 'Creating…'
+  msg.hidden = true
+  const args = { method: 'create', owner: $('owner').value.trim(), repo: $('repo').value.trim(), title: $('title').value.trim() }
+  if ($('body').value.trim()) args.body = $('body').value
+  const labels = list($('labels').value), assignees = list($('assignees').value)
+  if (labels.length) args.labels = labels
+  if (assignees.length) args.assignees = assignees
+  try {
+    const { content } = await omni.connector(connector.name, 'issue_write', args)
+    const text = content.filter((c) => c.type === 'text').map((c) => c.text).join('\n')
+    let url = null, num = null
+    try { const j = JSON.parse(text); url = j.html_url || j.url || null; num = j.number || null } catch (_) {}
+    if (url && /^https:\/\/github\.com\//.test(url)) show('ok', 'Issue ' + (num ? '#' + esc(num) + ' ' : '') + 'created. <a href="' + esc(url) + '">Open on GitHub</a>')
+    else show('ok', 'Issue created. ' + esc(text.slice(0, 200)))
+    $('title').value = ''; $('body').value = ''; $('labels').value = ''; $('assignees').value = ''
+  } catch (err) {
+    if (err.code === 'not_connected') show('err', 'Connect GitHub in your Omni profile settings to file issues.')
+    else show('err', 'Could not create the issue: ' + esc(err.message))
+  } finally {
+    btn.disabled = false; $('submit-label').textContent = 'Create issue'
+  }
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "allowClipboard": false,
+  "allowDefaultMapProviders": false,
+  "allowDownloads": true,
+  "allowExternalNavigation": false,
+  "allowFullscreen": true,
+  "allowInternalNavigation": false,
+  "allowLocalNetwork": false,
+  "allowModals": true,
+  "externalNavOpensInNewTab": true,
+  "frameDomains": [
+  ],
+  "frameDomainsEnabled": false,
+  "navAllowedDomains": [
+  ],
+  "navAllowedDomainsEnabled": false,
+  "safeDomains": [
+  ],
+  "safeDomainsEnabled": false
+}

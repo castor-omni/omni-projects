@@ -1,0 +1,10 @@
+{
+  "controls": {
+  },
+  "queries": {
+    "Weather readings": {
+      "key": "2"
+    }
+  },
+  "version": 1
+}

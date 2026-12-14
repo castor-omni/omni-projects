@@ -1,0 +1,191 @@
+{
+  "abilities": {
+    "canAnalyze": true,
+    "canDownload": true,
+    "canDrill": true,
+    "canDuplicate": true,
+    "canRequestAccess": true,
+    "canSaveSpreadsheets": true,
+    "canSchedule": true,
+    "canUpload": true,
+    "canUseDashboardAi": true,
+    "canUseTimezoneOverride": false,
+    "canViewWorkbook": false,
+    "gitMode": "REQUIRE_PULL_REQUEST",
+    "requirePullRequestToPublish": true
+  },
+  "app": {
+    "url": "/api/v2/documents/a095b08c/app"
+  },
+  "description": null,
+  "modelId": "8b855099-4941-41fa-b8c0-dd08e5f7e060",
+  "name": "Germantown, MD weather log",
+  "queryPresentations": {
+    "data": {
+      "1": {
+        "aiConfig": null,
+        "automaticVis": false,
+        "description": null,
+        "fileUploadId": "639884e4-8830-400e-bbff-dd48636bc6bf",
+        "filterOrder": [
+        ],
+        "isSql": false,
+        "name": "germantown_md_weather_log",
+        "prefersChart": false,
+        "query": {
+          "calculations": [
+          ],
+          "column_limit": 50,
+          "column_totals": {
+          },
+          "controls": [
+          ],
+          "custom_summary_types": {
+          },
+          "dbtMode": false,
+          "default_group_by": true,
+          "dimensionIndex": 0,
+          "fields": [
+          ],
+          "fill_fields": [
+          ],
+          "filters": {
+          },
+          "join_via_map": {
+          },
+          "limit": 1000,
+          "pivots": [
+          ],
+          "rewriteSql": true,
+          "row_totals": {
+          },
+          "sorts": [
+          ],
+          "table": "",
+          "userEditedSQL": "",
+          "version": 9
+        },
+        "resultConfig": {
+          "expandedRows": {
+          },
+          "hideIndexColumn": false,
+          "rowBanding": {
+            "bandSize": 1,
+            "enabled": false
+          },
+          "showDescriptions": true,
+          "tableType": "spreadsheet",
+          "truncateHeaders": true,
+          "visColumnDisplay": "hide-view-name"
+        },
+        "sourceQueryPresentationKey": null,
+        "subTitle": null,
+        "topicName": null,
+        "type": "csv",
+        "visConfig": {
+          "chartType": null,
+          "fields": [
+          ],
+          "version": 0,
+          "visConfig": {
+            "config": {
+            },
+            "visType": null
+          }
+        }
+      },
+      "2": {
+        "aiConfig": null,
+        "automaticVis": false,
+        "description": null,
+        "filterOrder": [
+        ],
+        "isSql": false,
+        "name": "Weather readings",
+        "prefersChart": false,
+        "query": {
+          "aiGenerated": true,
+          "calculations": [
+          ],
+          "column_limit": 50,
+          "column_totals": {
+          },
+          "controls": [
+          ],
+          "custom_summary_types": {
+          },
+          "dbtMode": false,
+          "default_group_by": true,
+          "dimensionIndex": 6,
+          "fields": [
+            "germantown_md_weather_log.log_date[date]",
+            "germantown_md_weather_log.conditions",
+            "germantown_md_weather_log.temp_high_f",
+            "germantown_md_weather_log.temp_low_f",
+            "germantown_md_weather_log.precip_chance_pct",
+            "germantown_md_weather_log.wind_mph"
+          ],
+          "fill_fields": [
+          ],
+          "filters": {
+          },
+          "join_paths_from_topic_name": "germantown_md_weather_log",
+          "join_via_map": {
+          },
+          "limit": 1000,
+          "metadata": {
+          },
+          "parsed": true,
+          "pivots": [
+          ],
+          "rewriteSql": true,
+          "row_totals": {
+          },
+          "sorts": [
+            {
+              "column_name": "germantown_md_weather_log.log_date[date]",
+              "is_column_sort": false,
+              "null_sort": "DIALECT_DEFAULT",
+              "sort_descending": false
+            }
+          ],
+          "table": "germantown_md_weather_log",
+          "userEditedSQL": "SELECT ${germantown_md_weather_log.log_date[date]}, ${germantown_md_weather_log.conditions}, ${germantown_md_weather_log.temp_high_f}, ${germantown_md_weather_log.temp_low_f}, ${germantown_md_weather_log.precip_chance_pct}, ${germantown_md_weather_log.wind_mph} FROM ${germantown_md_weather_log} ORDER BY 1",
+          "version": 9
+        },
+        "resultConfig": {
+          "expandedRows": {
+          },
+          "hideIndexColumn": false,
+          "rowBanding": {
+            "bandSize": 1,
+            "enabled": false
+          },
+          "showDescriptions": true,
+          "tableType": "spreadsheet",
+          "truncateHeaders": true,
+          "visColumnDisplay": "hide-view-name"
+        },
+        "sourceQueryPresentationKey": null,
+        "subTitle": null,
+        "topicName": "germantown_md_weather_log",
+        "type": "query",
+        "visConfig": {
+          "chartType": null,
+          "fields": [
+          ],
+          "version": 0,
+          "visConfig": {
+            "config": {
+            },
+            "visType": null
+          }
+        }
+      }
+    },
+    "order": [
+      "1",
+      "2"
+    ]
+  }
+}

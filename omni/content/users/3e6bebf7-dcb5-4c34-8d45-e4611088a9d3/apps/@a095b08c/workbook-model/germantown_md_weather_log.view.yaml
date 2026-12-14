@@ -1,0 +1,34 @@
+# Reference this view as germantown_md_weather_log
+uploaded_table_name: germantown_md_weather_log.csv::639884e4-8830-400e-bbff-dd48636bc6bf
+
+dimensions:
+  log_date:
+    display_order: 0
+
+  logged_at_ct:
+    display_order: 1
+
+  location:
+    display_order: 2
+
+  conditions:
+    display_order: 3
+
+  temp_high_f:
+    display_order: 4
+
+  temp_low_f:
+    display_order: 5
+
+  precip_chance_pct:
+    display_order: 6
+
+  wind_mph:
+    display_order: 7
+
+  source:
+    display_order: 8
+
+measures:
+  count:
+    aggregate_type: count

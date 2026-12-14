@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="omni-app-template" content="builtin:slide-deck@1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Germantown, MD weather log</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    --app-font: 'Public Sans', system-ui, sans-serif;
+    background: var(--color-background-alt);
+    color: var(--color-text4);
+    font-family: var(--app-font);
+    overflow: hidden;
+  }
+  .stage { position: fixed; inset: 0 0 48px 0; overflow: hidden; }
+  .deck {
+    position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+    transform: translate(-50%, -50%); transform-origin: center;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    box-sizing: border-box; padding: 64px 80px 48px;
+    display: flex; flex-direction: column; gap: 28px;
+    background: var(--color-background);
+    border: 1px solid var(--color-border1); border-radius: 12px;
+    overflow: hidden; visibility: hidden;
+  }
+  .slide.is-current { visibility: visible; }
+  .deck[data-loading] .slide { visibility: hidden; }
+  .deck[data-loading]::after {
+    content: "Loading"; position: absolute; inset: 0; display: grid; place-items: center;
+    background: var(--color-background); border: 1px solid var(--color-border1); border-radius: 12px;
+    color: var(--color-text2); font-size: 24px;
+  }
+  .slide h1, .slide h2 {
+    margin: 0; color: var(--color-text4);
+    font-family: var(--app-font);
+    letter-spacing: -0.01em;
+  }
+  .slide h1 { font-size: 60px; line-height: 1.08; font-weight: 650; max-width: 22ch; }
+  .slide h2 { font-size: 40px; line-height: 1.15; font-weight: 600; max-width: 30ch; }
+  .slide p, .slide li { margin: 0; font-size: 24px; line-height: 1.4; color: var(--color-text3); }
+  .slide ul { margin: 0; padding-left: 1.1em; display: grid; gap: 16px; }
+  .kicker { font-size: 16px !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text2) !important; }
+  .slide--title { justify-content: center; gap: 24px; }
+  .slide-body { flex: 1; min-height: 0; display: grid; gap: 40px; align-items: center; }
+  .slide-body.cols-2 { grid-template-columns: 1fr 1fr; }
+  .slide-body > * { min-width: 0; min-height: 0; }
+  .big-number { font-size: 128px; line-height: 1; font-weight: 700; color: var(--color-text4); font-variant-numeric: tabular-nums; }
+  .big-number-label { font-size: 24px; color: var(--color-text3); margin-top: 12px; }
+  omni-vis { display: block; width: 100%; height: 100%; min-height: 0; }
+  .source { margin-top: auto !important; font-size: 14px !important; color: var(--color-text2) !important; }
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 48px;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-size: 14px; color: var(--color-text2); font-variant-numeric: tabular-nums;
+  }
+  .nav button {
+    width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--color-border2); background: var(--color-surface); color: var(--color-text3);
+    font: inherit; font-size: 13px;
+  }
+  .nav button:disabled { opacity: 0.4; cursor: default; }
+  .nav .nav-actions { position: absolute; right: 16px; display: flex; gap: 8px; }
+  .nav .nav-actions button { width: auto; padding: 0 12px; font-size: 13px; }
+  .nav [hidden] { display: none; }
+  :fullscreen .stage { inset: 0; }
+  :fullscreen .nav { opacity: 0; transition: opacity 0.2s; }
+  :fullscreen .nav:hover, :fullscreen .nav:focus-within { opacity: 1; }
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { print-color-adjust: exact; }
+    html, body { height: auto; overflow: visible; background: var(--color-background); }
+    .stage { position: static; overflow: visible; }
+    .deck { position: static; width: auto; height: auto; transform: none !important; }
+    .slide {
+      position: relative; visibility: visible; width: 1280px; height: 720px;
+      border: 0; border-radius: 0; break-after: page;
+    }
+    .slide:last-child { break-after: auto; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<script id="omni-template-helpers" data-template="builtin:slide-deck@1">
+var CHART_VIS_MODULE = "const CURRENCY_PREFIXES = {\"AED\":\"AED \",\"AUD\":\"A$\",\"BRL\":\"R$\",\"EUR\":\"€\",\"GBP\":\"£\",\"JPY\":\"¥\",\"USD\":\"$\"}\nconst UNITS = [['B', 1e9], ['M', 1e6], ['K', 1e3]]\n\n/** A few significant figures and a unit, for an axis tick or a bar's label. */\nconst compact = (value) => {\n  if (typeof value !== 'number' || !Number.isFinite(value)) return String(value)\n  const magnitude = Math.abs(value)\n  const unit = UNITS.find((entry) => magnitude >= entry[1] * 0.9995)\n  const scaled = unit ? value / unit[1] : value\n  return String(Number(scaled.toPrecision(3))) + (unit ? unit[0] : '')\n}\n\n/**\n * What the host's own formatter made of a cell, which is the string the table\n * beside the chart shows. The rows that reach a vis are raw, so the helpers\n * pass the result's formatted cells in as a setting. Blank for a cell the host\n * left blank, and for a result that carried none.\n */\nconst formattedCell = (settings, at, id) => {\n  const row = (settings.formatted || [])[at]\n  const text = row ? row[id] : ''\n  return typeof text === 'string' ? text : ''\n}\n\n/**\n * What unit a field's numbers carry: a currency prefix, a percentage of a\n * fraction, or neither. The rows that reach a vis are raw, so the field's own\n * format code and the card's declared format are all there is to tell money\n * from a count.\n */\nconst unitOf = (field, declared) => {\n  const format = (field && field.format) || ''\n  if (/%/.test(format) || declared === 'percent') return { percent: true, prefix: '' }\n  // A model's format is either a pattern ('$#,##0') or a name\n  // ('usdcurrency_0', 'BIGEURACCOUNTING'). Take the symbol from the pattern's\n  // own leading currency run, and otherwise from the name's currency code, so\n  // a bar prints the same money as the table beside it: reading the whole\n  // leading non-numeric run as a symbol once printed\n  // 'usdcurrency_765,481.19', and dropping it left a bare number where the\n  // table showed a dollar sign. A name carries its decimals too, as '_2'.\n  const named = /^(?:BIG)?([A-Z]{3})(?:CURRENCY|ACCOUNTING|FINANCIAL)(?:_(\\d+))?$/i.exec(format)\n  const symbol = /^\\p{Sc}+/u.exec(format)\n  return {\n    digits: named && named[2] !== undefined ? Number(named[2]) : undefined,\n    percent: false,\n    prefix: (symbol && symbol[0]) || (named && CURRENCY_PREFIXES[named[1].toUpperCase()]) || (declared === 'currency' ? '$' : ''),\n  }\n}\n\n/**\n * The exact value a tooltip shows, where the host sent no formatted cell for\n * it.\n */\nconst exact = (value, field, declared) => {\n  if (typeof value !== 'number' || !Number.isFinite(value)) {\n    return value === null || value === undefined ? '—' : String(value)\n  }\n  const unit = unitOf(field, declared)\n  if (unit.percent) {\n    return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1, style: 'percent' }).format(value)\n  }\n  const digits = unit.digits === undefined ? (Number.isInteger(value) ? 0 : 2) : unit.digits\n  const text = new Intl.NumberFormat(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value)\n  return unit.prefix + text\n}\n\n/**\n * An axis tick in the series' own unit: '$400K', '1.5%', '12.3K'. Abbreviated,\n * which is what keeps the axis to a few round ticks, but no longer bare — a\n * revenue axis read '400K' beside a table of dollars, and a rate axis read\n * '0.015' for a percentage.\n */\nconst axisTick = (value, field, declared) => {\n  if (typeof value !== 'number' || !Number.isFinite(value)) return String(value)\n  const unit = unitOf(field, declared)\n  return unit.percent ? compact(value * 100) + '%' : unit.prefix + compact(value)\n}\n\nconst token = (ctx, name, fallback) =>\n  ((ctx.theme && ctx.theme.tokens && ctx.theme.tokens[name]) || '').trim() || fallback\n\nconst isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)\n\n/** The card's own options over the craft, a leaf at a time. */\nconst merge = (base, over) => {\n  const out = { ...base }\n  Object.keys(over || {}).forEach((key) => {\n    out[key] = isPlainObject(base[key]) && isPlainObject(over[key]) ? merge(base[key], over[key]) : over[key]\n  })\n  return out\n}\n\nconst fieldById = (ctx, id) => (ctx.fields || []).find((field) => field.id === id)\n\n/**\n * The legend the design rules ask for: HTML above the plot, starting where the\n * card's title does. It lives in the shadow root now, so it is built here and\n * styled by this module's own css.\n */\nconst buildLegend = (root, chart, datasets) => {\n  if (datasets.length < 2) return null\n  const legend = document.createElement('div')\n  legend.className = 'legend'\n  datasets.forEach((set, index) => {\n    const entry = document.createElement('button')\n    entry.type = 'button'\n    entry.className = 'legend-entry'\n    const swatch = document.createElement('span')\n    swatch.className = 'legend-swatch'\n    swatch.style.background = set.borderColor || set.backgroundColor || 'currentColor'\n    entry.append(swatch, set.label || 'Series ' + (index + 1))\n    entry.addEventListener('click', () => {\n      const shown = chart.isDatasetVisible(index)\n      chart.setDatasetVisibility(index, !shown)\n      entry.classList.toggle('is-off', shown)\n      chart.update()\n    })\n    legend.append(entry)\n  })\n  return legend\n}\n\nexport const css = `:host { display: block; }\n.wrap { display: flex; flex-direction: column; gap: 8px; height: 100%; }\n.plot { flex: 1 1 auto; min-height: 0; position: relative; }\n.legend { display: flex; flex-wrap: wrap; gap: 12px; }\n.legend-entry { align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: inline-flex; font: inherit; gap: 6px; padding: 0; }\n.legend-entry.is-off { opacity: 0.4; }\n.legend-swatch { border-radius: 2px; display: inline-block; height: 8px; width: 8px; }\n.empty { color: var(--vis-text2, #6b7280); font: inherit; padding: 8px 0; }\n@media print { canvas { height: auto !important; width: 100% !important; } }`\n\nexport const render = (ctx) => {\n  const Chart = ctx.libs && ctx.libs.Chart\n  if (!Chart) throw new Error('The chart library did not load.')\n  const settings = ctx.settings || {}\n  const roles = ctx.roles || {}\n  const categoryId = (roles.category || [])[0]\n  const valueIds = roles.value || []\n  const rows = ctx.data || []\n\n  ctx.root.replaceChildren()\n  if (!rows.length || !valueIds.length) {\n    const empty = document.createElement('p')\n    empty.className = 'empty'\n    empty.textContent = settings.emptyText || 'No data for this selection.'\n    ctx.root.append(empty)\n    return\n  }\n\n  const text2 = token(ctx, '--color-text2', '#6b7280')\n  const text3 = token(ctx, '--color-text3', '#4b5563')\n  const text4 = token(ctx, '--color-text4', '#111827')\n  const border1 = token(ctx, '--color-border1', '#e5e7eb')\n  const surface = token(ctx, '--color-surface', '#ffffff')\n  const palette = (ctx.theme && ctx.theme.chartPalettes && ctx.theme.chartPalettes.discrete) || []\n  const horizontal = settings.type !== 'scatter' && (settings.indexAxis === 'y' || (settings.options || {}).indexAxis === 'y')\n  // The design rules call a vertical bar a column, so that is the type a card\n  // asks for; the charting library has no such controller and throws \"column\n  // is not a registered controller\" for the whole chart. A form this does not\n  // draw is named here instead of from inside the library, and the error\n  // reaches the viewer as the card's or the slide's own state.\n  const chartType = { bar: 'bar', column: 'bar', line: 'line', scatter: 'scatter' }[settings.type || 'bar']\n  if (!chartType) throw new Error('A chart of type ' + settings.type + ' is not one this draws: use bar, column (a vertical bar), line or scatter — and indexAxis y for horizontal bars.')\n  const isLine = chartType === 'line'\n  const isScatter = chartType === 'scatter'\n  if (isScatter && valueIds.length < 2) throw new Error('A scatter chart plots two values: pass values as [x, y].')\n  // A dimension's values on a bar are parts of a whole, so they stack. A card\n  // that wants them side by side turns it off through options.\n  const stacks = (roles.series || []).length > 0 && !isLine && !isScatter\n\n  const categoryOf = (row) => {\n    const value = categoryId ? row[categoryId] : ''\n    return value === null || value === undefined ? '' : value\n  }\n  // A series field makes each of its values a dataset of its own, which is\n  // what a bar stacks: the query returns long rows — one per category and\n  // series value — and only a pivot into a column per value could be plotted\n  // before, which is why one app drew its breakdown as its own SVG instead.\n  const seriesId = (roles.series || [])[0]\n  const labels = []\n  const labelAt = new Map()\n  rows.forEach((row) => {\n    const label = categoryOf(row)\n    const key = String(label)\n    // Rows sharing a category are one label where they differ by series;\n    // without one, every row is its own, duplicate categories and all.\n    if (seriesId && labelAt.has(key)) return\n    labelAt.set(key, labels.length)\n    labels.push(label)\n  })\n  // One dataset per plotted number, each holding the row every point came\n  // from: the exact cell, the bar's label and the mark's drill all read that\n  // row rather than a position. -1 is a category this series has no row for.\n  const plots = []\n  if (isScatter) {\n    // One dataset of points; its y value and the point's name identify the row a click drills.\n    plots.push({ at: rows.map((row, at) => at), label: '', valueId: valueIds[1] })\n  } else if (seriesId) {\n    const valueId = valueIds[0]\n    const seriesAt = new Map()\n    rows.forEach((row, at) => {\n      const name = row[seriesId]\n      const key = String(name === null || name === undefined ? '' : name)\n      if (!seriesAt.has(key)) {\n        seriesAt.set(key, plots.length)\n        plots.push({ at: labels.map(() => -1), label: formattedCell(settings, at, seriesId) || key, valueId })\n      }\n      plots[seriesAt.get(key)].at[labelAt.get(String(categoryOf(row)))] = at\n    })\n  } else {\n    valueIds.forEach((valueId) => {\n      const field = fieldById(ctx, valueId)\n      plots.push({ at: rows.map((row, at) => at), label: (field && field.label) || valueId, valueId })\n    })\n  }\n  // The last period of a trend is only partly filled, so a card that keeps\n  // the point says so: the segment into it is dashed and its value reads \"to\n  // date\", rather than the series appearing to collapse.\n  const partial = !!settings.partial && labels.length > 1\n  const last = labels.length - 1\n  const cellText = (at, id) => formattedCell(settings, at, id) || exact(rows[at][id], fieldById(ctx, id), (settings.formats || {})[id])\n  const datasets = plots.map((plot, index) => {\n    const color = palette.length ? palette[index % palette.length] : undefined\n    const field = fieldById(ctx, plot.valueId)\n    const declared = (settings.formats || {})[plot.valueId]\n    if (isScatter) {\n      return {\n        ...(color ? { backgroundColor: color, borderColor: color } : {}),\n        data: rows.map((row) => ({ x: row[valueIds[0]], y: row[valueIds[1]] })),\n        exact: rows.map((row, at) => (categoryId ? (formattedCell(settings, at, categoryId) || String(categoryOf(row))) + ': ' : '') + cellText(at, valueIds[0]) + ', ' + cellText(at, valueIds[1])),\n        label: '',\n        pointHoverRadius: 6,\n        pointRadius: 4,\n      }\n    }\n    return {\n      ...(color ? { backgroundColor: color, borderColor: color } : {}),\n      data: plot.at.map((at) => (at < 0 ? null : rows[at][plot.valueId])),\n      exact: plot.at.map((at, position) => (at < 0 ? '' : (formattedCell(settings, at, plot.valueId) || exact(rows[at][plot.valueId], field, declared)) + (partial && position === last ? ' to date' : ''))),\n      label: plot.label,\n      ...(partial\n        ? { segment: { borderDash: (part) => (part.p1DataIndex === last ? [4, 4] : undefined) } }\n        : {}),\n    }\n  })\n\n  // The Other bar sums several rows, so it has no row to drill into.\n  const limit = Math.floor(Number(settings.limit) || 0)\n  if (limit > 0 && labels.length > limit && !isLine && !isScatter && !partial) {\n    const totals = labels.map((label, at) => datasets.reduce((sum, set) => sum + (Number(set.data[at]) || 0), 0))\n    const kept = new Set(totals.map((total, at) => at).sort((a, b) => totals[b] - totals[a]).slice(0, limit))\n    const keep = labels.map((label, at) => at).filter((at) => kept.has(at))\n    const rest = labels.map((label, at) => at).filter((at) => !kept.has(at))\n    datasets.forEach((set, index) => {\n      const other = rest.reduce((sum, at) => sum + (Number(set.data[at]) || 0), 0)\n      set.data = keep.map((at) => set.data[at]).concat(other)\n      set.exact = keep.map((at) => set.exact[at]).concat(exact(other, fieldById(ctx, plots[index].valueId), (settings.formats || {})[plots[index].valueId]))\n      plots[index].at = keep.map((at) => plots[index].at[at]).concat(-1)\n    })\n    labels.splice(0, labels.length, ...keep.map((at) => labels[at]), settings.otherLabel || 'Other')\n  }\n\n  // One axis serves every series, so its unit is the first one's: a card plots\n  // one measure, or several of the same kind.\n  const axisField = fieldById(ctx, valueIds[0])\n  const axisFormat = (settings.formats || {})[valueIds[0]]\n  const valueAxis = {\n    beginAtZero: true,\n    border: { display: false },\n    // A horizontal bar writes its value beside it, so the axis would say it\n    // twice; the vertical ones keep a few round, abbreviated ticks. A stacked\n    // one has no room to write them — a segment's value would land over the\n    // next segment — so it keeps the axis.\n    display: !horizontal || stacks,\n    grid: { color: border1, drawTicks: false },\n    stacked: stacks,\n    ticks: { callback: (value) => axisTick(value, axisField, axisFormat), color: text2, font: { size: 11 }, maxTicksLimit: 6 },\n  }\n  const categoryAxis = {\n    border: { display: false },\n    grid: { display: false },\n    stacked: stacks,\n    // Every bar of a horizontal chart is named, however many there are; a time\n    // or category axis across the bottom thins its labels instead.\n    ticks: {\n      autoSkip: !horizontal,\n      autoSkipPadding: 16,\n      callback(value, at) {\n        const label = String(this.getLabelForValue(value))\n        const shortened = label.length > 20 ? label.slice(0, 19) + '…' : label\n        return partial && at === last ? shortened + ' (to date)' : shortened\n      },\n      color: horizontal ? text3 : text2,\n      font: { size: horizontal ? 13 : 11 },\n      maxRotation: 0,\n    },\n  }\n  // Each axis of a scatter is a measure, read in its own unit.\n  const measureAxis = (id) => ({\n    ...valueAxis,\n    beginAtZero: false,\n    display: true,\n    stacked: false,\n    ticks: { ...valueAxis.ticks, callback: (value) => axisTick(value, fieldById(ctx, id), (settings.formats || {})[id]) },\n  })\n\n  const wrap = document.createElement('div')\n  wrap.className = 'wrap'\n  const plot = document.createElement('div')\n  plot.className = 'plot'\n  const canvas = document.createElement('canvas')\n  plot.append(canvas)\n\n  // The value beside each bar, which is what lets the value axis go. Chart.js\n  // draws no such label itself.\n  const barValueLabels = {\n    afterDatasetsDraw: (chart) => {\n      const context = chart.ctx\n      context.save()\n      context.fillStyle = text4\n      context.font = '12px ' + (getComputedStyle(canvas).fontFamily || 'sans-serif')\n      context.textBaseline = 'middle'\n      chart.data.datasets.forEach((set, index) => {\n        if (!chart.isDatasetVisible(index)) return\n        chart.getDatasetMeta(index).data.forEach((bar, at) => {\n          const text = set.exact && set.exact[at] !== undefined ? set.exact[at] : compact(Number(set.data[at]))\n          context.fillText(text, bar.x + 8, bar.y)\n        })\n      })\n      context.restore()\n    },\n    id: 'omniBarValues',\n  }\n\n  const defaults = {\n    animation: false,\n    // The library's own switch for the orientation, which the swapped scales\n    // and the value labels below are the craft around. Carried from the\n    // top-level setting, which is the form the guidance tells the app to use\n    // and the only one mountChart passes on — without this the bars stayed\n    // vertical while everything else about the card had turned horizontal.\n    ...(horizontal ? { indexAxis: 'y' } : {}),\n    // A line draws a marker on its last point only, and the library's default\n    // hit test wants the pointer on a drawn point — so every month but the\n    // last had no tooltip and no drill, the click landing on nothing. Hit the\n    // category instead: anywhere along it resolves to that row, which is what\n    // both the tooltip and the mark's drill ask the chart for.\n    ...(isLine ? { interaction: { intersect: false, mode: 'index' } } : {}),\n    datasets: {\n      bar: { borderRadius: 2, borderSkipped: 'start', maxBarThickness: 24 },\n      line: {\n        borderWidth: 2,\n        pointBackgroundColor: (context) => context.dataset.borderColor,\n        pointBorderColor: surface,\n        pointBorderWidth: 2,\n        pointHoverRadius: 5,\n        pointRadius: (context) => (context.dataIndex === context.dataset.data.length - 1 ? 4 : 0),\n        tension: 0.25,\n      },\n    },\n    // Room for the value that follows the longest bar.\n    layout: horizontal ? { padding: { right: 56 } } : {},\n    maintainAspectRatio: false,\n    plugins: {\n      // The legend above the plot is this module's own, in HTML.\n      legend: { display: false },\n      tooltip: {\n        callbacks: {\n          label: (item) => {\n            const set = item.dataset\n            const value = set.exact && set.exact[item.dataIndex] !== undefined ? set.exact[item.dataIndex] : item.formattedValue\n            return (set.label ? set.label + ': ' : '') + value\n          },\n        },\n      },\n    },\n    responsive: true,\n    scales: isScatter\n      ? { x: measureAxis(valueIds[0]), y: measureAxis(valueIds[1]) }\n      : horizontal ? { x: valueAxis, y: categoryAxis } : { x: categoryAxis, y: valueAxis },\n  }\n  const options = merge(defaults, settings.options || {})\n\n  // A mark stands for one row, and the host wants the row named by its values\n  // rather than by a position the vis cannot vouch for.\n  if (ctx.capabilities && ctx.capabilities.drill) {\n    options.onClick = (event, marks) => {\n      if (!marks.length) return\n      const mark = marks[0]\n      const plot = plots[mark.datasetIndex] || plots[0]\n      const at = plot.at[mark.index]\n      // A gap: this series has no row for the category, so there is nothing\n      // under the click to drill into.\n      if (at < 0) return\n      const row = rows[at]\n      const named = [{ fieldId: plot.valueId, values: [row[plot.valueId]] }]\n      // The series value as well as the category, or the named values match\n      // every row of that category and the helpers resolve the wrong one.\n      if (seriesId) named.unshift({ fieldId: seriesId, values: [row[seriesId]] })\n      if (categoryId) named.unshift({ fieldId: categoryId, values: [row[categoryId]] })\n      ctx.emit('drill', { values: named })\n    }\n    options.onHover = (event, marks) => {\n      canvas.style.cursor = marks.length ? 'pointer' : 'default'\n    }\n  }\n\n  // Attached before the chart is constructed, and this order is the whole\n  // reason a chart draws at all: Chart.js waits for an unattached canvas with\n  // a MutationObserver on `document`, which cannot see into a shadow root, so\n  // a chart built first keeps attached false and never draws — with no error,\n  // nothing in the console, and a canvas measuring 0x0.\n  wrap.append(plot)\n  ctx.root.append(wrap)\n  // A horizontal bar chart takes its height from its bars, so three bars make\n  // a short card rather than a tall one. Set before the chart measures.\n  if (horizontal) plot.style.height = labels.length * 30 + 40 + 'px'\n  // Any other chart fills the element, whose height reaches the plot only\n  // through this root. Left auto, the plot collapses to 0 and Chart.js falls\n  // back to a default canvas height, however tall the card is. Not on a\n  // horizontal chart, whose plot would shrink to the element instead of the\n  // element growing to its rows.\n  ctx.root.style.height = horizontal ? '' : '100%'\n\n  const chart = new Chart(canvas, {\n    data: { datasets, labels },\n    options,\n    plugins: horizontal && !stacks ? [barValueLabels] : [],\n    type: chartType,\n  })\n  // Takes its swatches from the drawn chart, so it is built after it, and\n  // prepended because the plot is already in place.\n  const legend = buildLegend(ctx.root, chart, datasets)\n  if (legend) wrap.prepend(legend)\n  // On the host, not this root: the page can reach the element through the\n  // open shadow root, and the slide deck's exporter reads the drawn chart\n  // from there to build a native PowerPoint chart rather than a picture.\n  const host = ctx.root.getRootNode() && ctx.root.getRootNode().host\n  if (host) host.__omniChart = chart\n  // The page's CSS lifts its height cap off a chart that is as tall as its bars.\n  if (host) host.toggleAttribute('data-rows', horizontal)\n}\n\nexport const teardown = (ctx) => {\n  const host = ctx.root && ctx.root.getRootNode() && ctx.root.getRootNode().host\n  const chart = host && host.__omniChart\n  if (chart) {\n    chart.destroy()\n    host.__omniChart = undefined\n  }\n}\n\n/** Labels the category field carries, for the helpers' row lookup. */\nexport const categoryOf = (ctx) => (ctx.roles.category || [])[0]\n"
+// Deck navigation. Arrow keys, Page Up/Down, Space, Home and End;
+// click the right of a slide's background for next and the left third for
+// back (not in a draft, and not on text or charts unless presenting). The current
+// slide is the "slide" URL param, so a shared link opens on the same slide.
+// Fires "slidechange" on document with { index, slide } after every change.
+// Present goes full screen (the app needs allowFullscreen) and F toggles it;
+// Export PDF opens the print dialog, one slide per page (needs allowModals);
+// Export PPTX writes native PowerPoint slides (needs allowDownloads).
+const bootDeck = () => {
+  const stage = document.querySelector('.stage')
+  const deck = document.querySelector('.deck')
+  const control = (name) => document.querySelector('[data-deck="' + name + '"]')
+  const slides = () => Array.from(deck.querySelectorAll(':scope > .slide'))
+  let index = 0
+
+  const fit = () => {
+    const box = stage.getBoundingClientRect()
+    const scale = Math.min((box.width - 32) / 1280, (box.height - 16) / 720)
+    deck.style.transform = 'translate(-50%, -50%) scale(' + scale + ')'
+  }
+
+  const show = (target, persist) => {
+    const all = slides()
+    if (all.length === 0) return
+    index = Math.max(0, Math.min(all.length - 1, target))
+    all.forEach((slide, n) => {
+      slide.classList.toggle('is-current', n === index)
+      slide.setAttribute('aria-hidden', String(n !== index))
+    })
+    control('current').textContent = String(index + 1)
+    control('total').textContent = String(all.length)
+    control('prev').disabled = index === 0
+    control('next').disabled = index === all.length - 1
+    document.dispatchEvent(new CustomEvent('slidechange', { detail: { index, slide: all[index] } }))
+    if (persist && window.omni) window.omni.setParams({ slide: index + 1 })
+  }
+
+  const fromParams = (params) => (Number(params && params.slide) || 1) - 1
+
+  document.addEventListener('keydown', (event) => {
+    if (event.target.closest && event.target.closest('input, select, textarea, [contenteditable]')) return
+    const step = {
+      ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': 1,
+      ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
+    }[event.key]
+    if (step) show(index + step, true)
+    else if (event.key === 'Home') show(0, true)
+    else if (event.key === 'End') show(slides().length - 1, true)
+    else if ((event.key === 'f' || event.key === 'F') && document.fullscreenEnabled) present()
+    else return
+    event.preventDefault()
+  })
+
+  // A draft is being edited, so a click there selects rather than advances.
+  // Published, only the slide's empty background advances: text, charts and
+  // anything marked data-no-advance keep their clicks. Presenting full screen,
+  // any non-interactive spot advances, as in a slide tool's present mode.
+  const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [contenteditable], [data-no-advance]'
+  const CONTENT = INTERACTIVE + ', h1, h2, h3, p, li, td, th, omni-vis, svg, img, .big-number'
+  const editing = () => Boolean(window.omni && window.omni.document && window.omni.document.mode === 'draft')
+  stage.addEventListener('click', (event) => {
+    if (editing()) return
+    if (event.target.closest(document.fullscreenElement ? INTERACTIVE : CONTENT)) return
+    if (String(window.getSelection())) return
+    const box = deck.getBoundingClientRect()
+    show(event.clientX < box.left + box.width / 3 ? index - 1 : index + 1, true)
+  })
+  control('prev').addEventListener('click', () => show(index - 1, true))
+  control('next').addEventListener('click', () => show(index + 1, true))
+
+  const present = () => {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else document.documentElement.requestFullscreen().catch(() => {})
+  }
+  control('present').hidden = !document.fullscreenEnabled
+  control('present').addEventListener('click', present)
+  control('export').addEventListener('click', () => window.print())
+  document.addEventListener('fullscreenchange', () => {
+    control('present').textContent = document.fullscreenElement ? 'Exit' : 'Present'
+    fit()
+  })
+
+  // Export PPTX: native PowerPoint slides built from the deck's own structure,
+  // so text stays text and a drawn chart stays an editable chart. The
+  // library loads on the first click. The classes below are all it places:
+  // anything else a slide draws — an SVG of its own, an image, bars made of
+  // divs — is left off the slide, which is why mountChart above exists.
+  const PPTX_SRC = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+  const PART = 'h1, h2, .kicker, p, ul, ol, .big-number, .big-number-label, omni-vis'
+  const INK = '1F2430'
+  const MUTED = '6B7280'
+  const SERIES = ['2563EB', '059669', 'D97706', '7C3AED', 'DC2626']
+  const BOX = { bottom: 6.9, gap: 0.12, left: 0.6, top: 0.5, width: 12.13 }
+  let loadingPptx = null
+
+  const loadPptx = () => {
+    if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS)
+    if (!loadingPptx) {
+      loadingPptx = new Promise((resolve, reject) => {
+        const tag = document.createElement('script')
+        tag.src = PPTX_SRC
+        tag.onload = () => resolve(window.PptxGenJS)
+        tag.onerror = () => reject(new Error('The PowerPoint library could not load.'))
+        document.head.append(tag)
+      }).catch((error) => {
+        loadingPptx = null // so the next click tries again
+        throw error
+      })
+    }
+    return loadingPptx
+  }
+
+  // PowerPoint takes bare hex, and a theme or palette color can be any CSS
+  // syntax, so the browser parses it; one it can't read falls through.
+  const toHex = (css) => {
+    const context = css && document.createElement('canvas').getContext('2d')
+    if (!context) return ''
+    context.fillStyle = '#000000'
+    context.fillStyle = css
+    const value = String(context.fillStyle)
+    if (value.charAt(0) === '#') return value.slice(1).toUpperCase()
+    const parts = value.match(/\d+/g)
+    if (!parts || parts.length < 3) return ''
+    return parts.slice(0, 3).map((part) => Number(part).toString(16).padStart(2, '0')).join('').toUpperCase()
+  }
+  const colorAt = (css, index, palette) =>
+    toHex(css) || toHex(palette[index % (palette.length || 1)]) || SERIES[index % SERIES.length]
+
+  // One block per thing the exporter knows how to place, with its height in
+  // inches; the charts divide whatever the rest leave.
+  const blockOf = (node) => {
+    if (node.tagName === 'OMNI-VIS') return { kind: 'chart', node }
+    if (node.tagName === 'UL' || node.tagName === 'OL') {
+      const items = Array.from(node.querySelectorAll('li')).map((li) => li.textContent.trim()).filter(Boolean)
+      return items.length ? { h: items.length * 0.4, items, kind: 'bullets' } : null
+    }
+    const text = (node.textContent || '').trim()
+    if (!text) return null
+    const has = (name) => node.classList.contains(name)
+    if (node.tagName === 'H1') return { bold: true, h: 1, kind: 'text', size: 30, text }
+    if (node.tagName === 'H2') return { bold: true, h: 0.8, kind: 'text', size: 24, text }
+    if (has('big-number')) return { bold: true, h: 1.5, kind: 'text', size: 54, text }
+    if (has('big-number-label')) return { h: 0.4, kind: 'text', muted: true, size: 14, text }
+    if (has('kicker')) return { h: 0.3, kind: 'text', muted: true, size: 11, text }
+    if (has('source')) return { kind: 'source', text }
+    return { h: Math.max(0.35, Math.ceil(text.length / 95) * 0.33), kind: 'text', size: 14, text }
+  }
+
+  // The slide's parts in reading order, minus anything nested in another part.
+  const blocksOf = (slide) =>
+    Array.from(slide.querySelectorAll(PART))
+      .filter((node) => {
+        const owner = node.parentElement && node.parentElement.closest(PART)
+        return !owner || !slide.contains(owner)
+      })
+      .map(blockOf)
+      .filter(Boolean)
+
+  // The vis draws in its own shadow root and leaves the chart on the element,
+  // so a native chart is built from that. The charting library is the vis's,
+  // never the page's, so there is nothing on window to ask.
+  const addChart = (pptx, slide, element, box, palette) => {
+    const chart = element.__omniChart
+    if (!chart) {
+      // Still drawing, or drawn some other way: a picture off the shadow
+      // root's canvas keeps it on the slide, uneditable.
+      const canvas = element.shadowRoot && element.shadowRoot.querySelector('canvas')
+      try {
+        // Only a canvas with something on it. One sized to nothing still
+        // answers toDataURL, with a blank image that lands on the slide as an
+        // empty rectangle and says nothing about having failed — the space is
+        // the better report of the two.
+        if (canvas && canvas.width > 0 && canvas.height > 0) {
+          slide.addImage({ ...box, data: canvas.toDataURL('image/png') })
+        } else {
+          console.warn('This chart had not drawn, so the slide is left without it.')
+        }
+      } catch (error) {
+        console.warn('This chart could not be exported.', error)
+      }
+      return
+    }
+    const type = {
+      bar: pptx.ChartType.bar, doughnut: pptx.ChartType.doughnut, line: pptx.ChartType.line,
+      pie: pptx.ChartType.pie, radar: pptx.ChartType.radar, scatter: pptx.ChartType.scatter,
+    }[chart.config.type] || pptx.ChartType.bar
+    const labels = (chart.data.labels || []).map(String)
+    const sets = chart.data.datasets || []
+    const data = sets.map((set, index) => ({
+      labels,
+      name: set.label || ('Series ' + (index + 1)),
+      values: (set.data || []).map((value) => (value && typeof value === 'object' ? value.y : value)),
+    }))
+    // A pie colors its slices; every other chart colors its series.
+    const sliced = type === pptx.ChartType.pie || type === pptx.ChartType.doughnut
+    const first = sets[0] || {}
+    const colors = sliced
+      ? labels.map((label, index) =>
+          colorAt(Array.isArray(first.backgroundColor) ? first.backgroundColor[index] : null, index, palette))
+      : sets.map((set, index) =>
+          colorAt(Array.isArray(set.backgroundColor) ? set.backgroundColor[0] : set.backgroundColor || set.borderColor, index, palette))
+    slide.addChart(type, data, {
+      ...box,
+      barDir: (chart.config.options || {}).indexAxis === 'y' ? 'bar' : 'col',
+      chartColors: colors,
+      legendPos: 'b',
+      showLegend: data.length > 1,
+      showTitle: false,
+    })
+  }
+
+  const addSlide = (pptx, deckSlide, palette) => {
+    const slide = pptx.addSlide()
+    const blocks = blocksOf(deckSlide)
+    const source = blocks.find((block) => block.kind === 'source')
+    const flow = blocks.filter((block) => block.kind !== 'source')
+    const charts = flow.filter((block) => block.kind === 'chart').length
+    const fixed = flow.reduce((sum, block) => sum + (block.h || 0) + BOX.gap, 0)
+    const chartHeight = charts ? Math.max(1.5, (BOX.bottom - BOX.top - fixed) / charts) : 0
+    let y = BOX.top
+    flow.forEach((block) => {
+      const height = block.kind === 'chart' ? chartHeight : block.h
+      const box = { h: height, w: BOX.width, x: BOX.left, y }
+      if (block.kind === 'chart') addChart(pptx, slide, block.node, box, palette)
+      else if (block.kind === 'bullets') {
+        slide.addText(block.items.map((text) => ({ options: { bullet: true }, text })), { ...box, color: INK, fontSize: 14 })
+      } else {
+        slide.addText(block.text, { ...box, bold: Boolean(block.bold), color: block.muted ? MUTED : INK, fontSize: block.size })
+      }
+      y += height + BOX.gap
+    })
+    if (source) {
+      slide.addText(source.text, { color: MUTED, fontSize: 10, h: 0.3, w: BOX.width, x: BOX.left, y: BOX.bottom })
+    }
+  }
+
+  const exportPptx = async () => {
+    const button = control('pptx')
+    button.disabled = true
+    button.textContent = 'Exporting…'
+    try {
+      const Pptx = await loadPptx()
+      const pptx = new Pptx()
+      pptx.defineLayout({ height: 7.5, name: 'OMNI_16x9', width: 13.33 })
+      pptx.layout = 'OMNI_16x9'
+      pptx.theme = { bodyFontFace: 'Arial', headFontFace: 'Arial' }
+      const theme = (window.omni && window.omni.theme) || {}
+      const palette = (theme.chartPalettes || {}).discrete || []
+      slides().forEach((slide) => addSlide(pptx, slide, palette))
+      await pptx.writeFile({ fileName: (document.title || 'Deck') + '.pptx' })
+      button.textContent = 'Export PPTX'
+      button.removeAttribute('title')
+    } catch (error) {
+      console.error(error)
+      button.textContent = 'Export failed'
+      button.title = error.message
+    }
+    button.disabled = false
+  }
+  // Shown once the host says the viewer may download and the save will land.
+  control('pptx').hidden = true
+  control('pptx').addEventListener('click', exportPptx)
+
+  window.addEventListener('resize', fit)
+  fit()
+  show(0, false)
+  // The deck stays covered until the host is ready: the slide in the URL only
+  // applies then, and the queries have nothing in them before it.
+  if (window.omni) {
+    window.omni.ready.then(() => {
+      deck.removeAttribute('data-loading')
+      const viewer = window.omni.currentUser
+      control('pptx').hidden = !(window.omni.downloadsEnabled && viewer && viewer.modelPermissions.download)
+      show(fromParams(window.omni.params), false)
+      window.omni.onParamsChange((params) => show(fromParams(params), false))
+    })
+  } else {
+    deck.removeAttribute('data-loading')
+  }
+}
+
+// Chart.js, as the vis package's own dependency rather than the page's script
+// tag: the element hands it to the module as ctx.libs.Chart.
+const CHART_DEPENDENCIES = [
+  { format: 'global', global: 'Chart', name: 'Chart', url: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js', version: '4.4.4' },
+]
+
+// Draws a slide's chart into its <omni-vis>, from the one vis package these
+// helpers ship — the dashboard template's, so a deck gets the same craft and
+// writes no vis package, no bindVis call and no chart of its own. That last
+// part is the point: Export PPTX can turn a drawn chart into an editable
+// PowerPoint chart and can do nothing at all with hand-drawn SVG or bars made
+// of divs, which is what decks were left with before this existed.
+//
+//   mountChart(slide.querySelector('omni-vis'), 'Revenue', { category: 'orders.created_at', type: 'line', values: ['orders.revenue'] })
+//
+// Takes the palette in series order, a value axis of a few round abbreviated
+// ticks, thinned category labels, 24px bars with their values beside them, 2px
+// lines with a marker on the last point, a legend above the plot once there
+// are two series, and a tooltip with the exact value. spec.series breaks one
+// measure down by a dimension, each value a stacked segment; spec.indexAxis
+// 'y' ranks categories as horizontal bars; anything in spec.options goes to
+// the charting library over the top of all that. spec.type is a bar or a
+// line, and the vis names the forms it draws rather than letting the library
+// throw for one it doesn't.
+//
+// A deck never drills, so a mark's click does nothing. Returns the unbind.
+const mountChart = (target, queryName, spec) => {
+  const options = spec || {}
+  // Either the <omni-vis> or something containing it: a slide holds other
+  // elements too, and passing the slide is the mistake that gets made. bindVis
+  // writes through public properties alone and so takes any element without
+  // complaint — nothing would draw and no vis-error would fire.
+  const element =
+    target && target.matches && target.matches('omni-vis')
+      ? target
+      : target && target.querySelector && target.querySelector('omni-vis')
+  if (!element) throw new Error('mountChart needs an <omni-vis> element, or a slide containing one. Give the chart slide an <omni-vis>.')
+  const values = options.values || (options.value ? [options.value] : [])
+  const roles = { value: values }
+  if (options.category) roles.category = [options.category]
+  if (options.series) roles.series = [options.series]
+  element.package = { interfaceVersion: 2, manifest: { dependencies: CHART_DEPENDENCIES }, module: CHART_VIS_MODULE }
+  element.settings = {
+    emptyText: options.emptyText,
+    // What this slide says an unformatted measure is, which is the axis's unit
+    // too: the ticks are the vis's own numbers and have only this to go on.
+    formats: options.formats || {},
+    indexAxis: options.indexAxis,
+    options: options.options || {},
+    partial: !!options.partial,
+    type: options.type || 'bar',
+  }
+  element.capabilities = { drill: false, select: false }
+  // The vis draws in a shadow root with no slot, so nothing written into the
+  // element would show: a chart that can't draw says so in the element's
+  // place, and exports as that line of text rather than as a hole.
+  const fail = (message) => {
+    const note = document.createElement('p')
+    note.textContent = message
+    element.replaceWith(note)
+  }
+  // The host defines the element only for an org whose custom vis is on. With
+  // it off nothing upgrades and no vis-error fires, so the slide would hold an
+  // empty box for good.
+  if (!(window.customElements && customElements.get('omni-vis'))) {
+    fail('Charts need custom vis, which is off for this organization.')
+    return () => {}
+  }
+  element.addEventListener('vis-error', (event) => {
+    fail((event.detail && event.detail.message) || 'This chart could not draw.')
+  })
+  return omni.bindVis(element, queryName, roles)
+}
+
+// The helpers run above the slides, so the deck is not parsed yet.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootDeck)
+} else {
+  setTimeout(bootDeck, 0)
+}
+</script>
+
+
+<div class="stage">
+  <main class="deck" aria-roledescription="slide deck" data-loading>
+    <section class="slide slide--title">
+      <p class="kicker">Germantown, MD weather log · <span data-value="scope">…</span></p>
+      <h1>Germantown is <span data-value="title-high">…</span> today, with <span data-value="title-cond">…</span></h1>
+      <p>Daily forecast readings logged for Germantown, MD, summarized from the latest entry.</p>
+    </section>
+    <section class="slide">
+      <h2>Overnight lows will dip to <span data-value="low">…</span> after the daytime high</h2>
+      <div class="slide-body">
+        <div>
+          <div class="big-number" data-value="high">…</div>
+          <div class="big-number-label">Forecast high on <span data-value="latest-date">…</span> (<span data-value="spread">…</span> above the low)</div>
+        </div>
+      </div>
+      <p class="source">Source: Germantown MD weather log, most recent entry.</p>
+    </section>
+    <section class="slide">
+      <h2>Highs have ranged from <span data-value="min-high">…</span> to <span data-value="max-high">…</span> across <span data-value="days">…</span> logged</h2>
+      <div class="slide-body">
+        <omni-vis id="trend-chart"></omni-vis>
+      </div>
+      <p class="source">Source: Germantown MD weather log, daily high and low (°F), all logged days.</p>
+    </section>
+    <section class="slide">
+      <h2>The log grows by one reading a day, so the trend sharpens over time</h2>
+      <div class="slide-body">
+        <ul>
+          <li>Each entry captures conditions, high and low temperature, and its forecast source.</li>
+          <li>Precipitation chance and wind speed are not yet filled in for <span data-value="missing">…</span>.</li>
+          <li>Next step: backfill precipitation and wind so the deck can show storm and gust patterns.</li>
+        </ul>
+      </div>
+      <p class="source">Source: Germantown MD weather log, field completeness across all logged days.</p>
+    </section>
+  </main>
+</div>
+<nav class="nav no-print" aria-label="Slide navigation">
+  <button type="button" data-deck="prev" aria-label="Previous slide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+  <span aria-live="polite"><span data-deck="current">1</span> / <span data-deck="total">1</span></span>
+  <button type="button" data-deck="next" aria-label="Next slide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <span class="nav-actions">
+    <button type="button" data-deck="present">Present</button>
+    <button type="button" data-deck="export">Export PDF</button>
+    <button type="button" data-deck="pptx">Export PPTX</button>
+  </span>
+</nav>
+<script>
+  omni.ready.then(() => {
+    const NAME = 'Weather readings'
+    const set = (key, text) => document.querySelectorAll('[data-value="' + key + '"]').forEach((el) => { el.textContent = text })
+    const deg = (n) => Math.round(n) + '°F'
+    let charted = false
+
+    omni.runQueries([NAME])
+    omni.query(NAME).onData((result) => {
+      if (result.status !== 'complete') return
+      const cols = result.columns.map((c) => c.name)
+      const find = (part) => cols.find((n) => n.indexOf(part) !== -1)
+      const dateCol = find('log_date')
+      const highCol = find('temp_high_f')
+      const lowCol = find('temp_low_f')
+      const condCol = find('conditions')
+      const precipCol = find('precip_chance_pct')
+      const windCol = find('wind_mph')
+      const idx = result.rows.map((_, i) => i).filter((i) => result.rows[i].row_type !== 'total' && result.rows[i].row_type !== 'subtotal')
+      if (!idx.length || !highCol) return
+      idx.sort((a, b) => new Date(result.rows[a][dateCol]) - new Date(result.rows[b][dateCol]))
+      const last = idx[idx.length - 1]
+      const r = result.rows[last]
+      const f = result.formattedRows[last]
+      const highs = idx.map((i) => Number(result.rows[i][highCol])).filter((n) => !isNaN(n))
+      const high = Number(r[highCol])
+      const low = Number(r[lowCol])
+
+      set('scope', idx.length + (idx.length === 1 ? ' day' : ' days') + ' logged')
+      set('title-high', deg(high))
+      set('title-cond', String(r[condCol] || 'no conditions recorded').toLowerCase())
+      set('low', deg(low))
+      set('high', deg(high))
+      set('latest-date', f[dateCol])
+      set('spread', Math.round(high - low) + '°F')
+      set('min-high', deg(Math.min(...highs)))
+      set('max-high', deg(Math.max(...highs)))
+      set('days', idx.length + (idx.length === 1 ? ' day' : ' days'))
+      const missing = []
+      if (precipCol && idx.every((i) => result.rows[i][precipCol] == null || result.rows[i][precipCol] === '')) missing.push('precipitation chance')
+      if (windCol && idx.every((i) => result.rows[i][windCol] == null || result.rows[i][windCol] === '')) missing.push('wind')
+      set('missing', missing.length ? 'every logged day' : 'some logged days')
+
+      if (!charted) {
+        charted = true
+        mountChart(document.getElementById('trend-chart'), NAME, {
+          category: dateCol,
+          values: [highCol, lowCol],
+          type: 'column',
+          formats: { [highCol]: 'integer', [lowCol]: 'integer' }
+        })
+      }
+      console.assert(idx.length > 0 && highs.length > 0, '[omni-debug] weather rows rendered', idx.length)
+    })
+  })
+</script>
+</body>
+</html>

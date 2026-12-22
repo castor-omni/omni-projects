@@ -7,25 +7,39 @@ dimensions:
   rep_id:
     sql: '"REP_ID"'
     format: ID
+    hidden: true
+    primary_key: true
 
   rep_name:
     sql: '"REP_NAME"'
+    label: Team Member
 
   team:
     sql: '"TEAM"'
+    label: Team
 
   tier:
     sql: '"TIER"'
+    label: Rep Tier
 
   skill_focus:
     sql: '"SKILL_FOCUS"'
+    label: Skill Focus
 
   daily_capacity:
     sql: '"DAILY_CAPACITY"'
+    label: Capacity (open items)
 
   shift:
     sql: '"SHIFT"'
+    label: Shift
 
 measures:
   count:
     aggregate_type: count
+
+  total_capacity:
+    sql: ${daily_capacity}
+    label: Total Capacity
+    format: number_0
+    aggregate_type: sum

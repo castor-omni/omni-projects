@@ -7,18 +7,24 @@ dimensions:
   rule_id:
     sql: '"RULE_ID"'
     format: ID
+    hidden: true
+    primary_key: true
 
   rule_name:
     sql: '"RULE_NAME"'
+    label: Rule
 
   default_weight:
     sql: '"DEFAULT_WEIGHT"'
+    label: Default Weight
 
   description:
     sql: '"DESCRIPTION"'
+    label: Rule Description
 
   is_active:
     sql: '"IS_ACTIVE"'
+    label: Active
 
 measures:
   count:

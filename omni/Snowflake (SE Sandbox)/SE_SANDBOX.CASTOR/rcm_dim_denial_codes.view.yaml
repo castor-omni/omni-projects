@@ -7,24 +7,32 @@ dimensions:
   denial_code_id:
     sql: '"DENIAL_CODE_ID"'
     format: ID
+    hidden: true
+    primary_key: true
 
   denial_code:
     sql: '"DENIAL_CODE"'
+    label: Denial Code
 
   denial_category:
     sql: '"DENIAL_CATEGORY"'
+    label: Denial Category
 
   description:
     sql: '"DESCRIPTION"'
+    label: Denial Description
 
   is_avoidable:
     sql: '"IS_AVOIDABLE"'
+    label: Avoidable
 
   recoverability_pct:
     sql: '"RECOVERABILITY_PCT"'
+    label: Recoverability %
 
   typical_resolution:
     sql: '"TYPICAL_RESOLUTION"'
+    label: Typical Resolution
 
 measures:
   count:

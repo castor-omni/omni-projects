@@ -1,14 +1,14 @@
-base_view: rcm_fact_work_items
+base_view: se_sandbox_castor__rcm_fact_work_items
 label: Claim Work Management
 description: Revenue cycle claim work items for an oral surgery practice group.
   One row per claim work item, with priority components, assignment, status,
   follow-ups and escalations.
 
 joins:
-  rcm_dim_payers: {}
-  rcm_dim_locations: {}
-  rcm_dim_reps: {}
-  rcm_dim_denial_codes: {}
+  se_sandbox_castor__rcm_dim_payers: {}
+  se_sandbox_castor__rcm_dim_locations: {}
+  se_sandbox_castor__rcm_dim_reps: {}
+  se_sandbox_castor__rcm_dim_denial_codes: {}
 
 ai_context: |
   Synthetic demo data. One row per claim work item (denial appeal, authorization/eligibility, underpayment, coding correction, AR follow-up).

@@ -7,24 +7,32 @@ dimensions:
   payer_id:
     sql: '"PAYER_ID"'
     format: ID
+    hidden: true
+    primary_key: true
 
   payer_name:
     sql: '"PAYER_NAME"'
+    label: Payer
 
   payer_type:
     sql: '"PAYER_TYPE"'
+    label: Payer Type
 
   avg_days_to_pay:
     sql: '"AVG_DAYS_TO_PAY"'
+    label: Avg Days to Pay
 
   timely_filing_days:
     sql: '"TIMELY_FILING_DAYS"'
+    label: Timely Filing Limit (days)
 
   appeal_window_days:
     sql: '"APPEAL_WINDOW_DAYS"'
+    label: Appeal Window (days)
 
   payer_priority_pts:
     sql: '"PAYER_PRIORITY_PTS"'
+    hidden: true
 
 measures:
   count:

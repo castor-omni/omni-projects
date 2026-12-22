@@ -270,9 +270,12 @@ dimensions:
     label: Days to Complete
 
   as_of_date:
-    sql: COALESCE(TRY_TO_DATE({{
-      filters.se_sandbox_castor__rcm_fact_work_items.demo_as_of.value }}),
-      CURRENT_DATE())
+    sql: "{{# se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter }}TO_DATE('{{
+      filters.se_sandbox_castor__rcm_fact_work_items.demo_as_of.value }}'){{/
+      se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter }}{{^
+      se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter
+      }}CURRENT_DATE(){{/
+      se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter }}"
     label: As-of Date
     description: "The date treated as 'today' by live calculations: the Demo As-of
       Date filter when set, otherwise the real current date"

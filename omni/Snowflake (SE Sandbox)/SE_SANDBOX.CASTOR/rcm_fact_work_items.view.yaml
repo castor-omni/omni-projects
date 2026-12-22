@@ -270,12 +270,10 @@ dimensions:
     label: Days to Complete
 
   as_of_date:
-    sql: "{{# se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter }}TO_DATE('{{
-      filters.se_sandbox_castor__rcm_fact_work_items.demo_as_of.value }}'){{/
-      se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter }}{{^
-      se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter
-      }}CURRENT_DATE(){{/
-      se_sandbox_castor__rcm_fact_work_items.demo_as_of.filter }}"
+    sql: CASE WHEN {{ se_sandbox_castor__rcm_fact_work_items.demo_as_of.is_filtered
+      }} THEN TO_DATE(REPLACE(TO_VARCHAR({{
+      filters.se_sandbox_castor__rcm_fact_work_items.demo_as_of.value }}), '''',
+      '')) ELSE CURRENT_DATE() END
     label: As-of Date
     description: "The date treated as 'today' by live calculations: the Demo As-of
       Date filter when set, otherwise the real current date"

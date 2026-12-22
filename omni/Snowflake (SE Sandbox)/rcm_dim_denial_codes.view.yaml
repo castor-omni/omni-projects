@@ -1,25 +1,34 @@
 # Reference this view as rcm_dim_denial_codes
-uploaded_table_name: rcm_dim_denial_codes.csv::c5202a9e-5762-4551-ab8a-19e212da9ebb
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: RCM_DIM_DENIAL_CODES
 
 dimensions:
   denial_code_id:
+    sql: '"DENIAL_CODE_ID"'
     hidden: true
     primary_key: true
 
   denial_code:
+    sql: '"DENIAL_CODE"'
     label: Denial Code
 
   denial_category:
+    sql: '"DENIAL_CATEGORY"'
     label: Denial Category
 
   description:
+    sql: '"DESCRIPTION"'
     label: Denial Description
 
   is_avoidable:
+    sql: '"IS_AVOIDABLE"'
     label: Avoidable
 
   recoverability_pct:
+    sql: '"RECOVERABILITY_PCT"'
     label: Recoverability %
 
   typical_resolution:
+    sql: '"TYPICAL_RESOLUTION"'
     label: Typical Resolution

@@ -1,16 +1,22 @@
 # Reference this view as rcm_dim_locations
-uploaded_table_name: rcm_dim_locations.csv::a5025785-0e16-483e-a2e1-35dd3948bc65
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: RCM_DIM_LOCATIONS
 
 dimensions:
   location_id:
+    sql: '"LOCATION_ID"'
     hidden: true
     primary_key: true
 
   location_name:
+    sql: '"LOCATION_NAME"'
     label: Location
 
   region:
+    sql: '"REGION"'
     label: Region
 
   site_type:
+    sql: '"SITE_TYPE"'
     label: Site Type

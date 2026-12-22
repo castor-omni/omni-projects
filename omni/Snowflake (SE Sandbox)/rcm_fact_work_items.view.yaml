@@ -1,156 +1,200 @@
 # Reference this view as rcm_fact_work_items
-uploaded_table_name: rcm_fact_work_items.csv::fc9f099e-aa67-49a4-a221-f665c49eb16c
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: RCM_FACT_WORK_ITEMS
 
 dimensions:
   work_item_id:
+    sql: '"WORK_ITEM_ID"'
     hidden: true
     primary_key: true
 
   claim_id:
+    sql: '"CLAIM_ID"'
     label: Claim ID
 
   patient_ref:
+    sql: '"PATIENT_REF"'
     label: Patient Reference
     description: Synthetic patient identifier
 
   payer_id:
+    sql: '"PAYER_ID"'
     hidden: true
 
   location_id:
+    sql: '"LOCATION_ID"'
     hidden: true
 
   denial_code_id:
+    sql: '"DENIAL_CODE_ID"'
     hidden: true
 
   assigned_rep_id:
+    sql: '"ASSIGNED_REP_ID"'
     hidden: true
 
   work_queue:
+    sql: '"WORK_QUEUE"'
     label: Work Queue
     description: Queue the claim work belongs to
 
   procedure_category:
+    sql: '"PROCEDURE_CATEGORY"'
     label: Procedure Category
 
   claim_type:
+    sql: '"CLAIM_TYPE"'
     label: Claim Type
 
   service_date:
+    sql: '"SERVICE_DATE"'
     label: Service Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   submitted_date:
+    sql: '"SUBMITTED_DATE"'
     label: Submitted Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   created_date:
+    sql: '"CREATED_DATE"'
     label: Work Item Created
     timeframes: [ raw, date, week, month, quarter, year ]
 
   balance_amount:
+    sql: '"BALANCE_AMOUNT"'
     label: Balance
     format: usdcurrency_0
     description: Outstanding balance on the claim
 
   billed_amount:
+    sql: '"BILLED_AMOUNT"'
     label: Billed Amount
     format: usdcurrency_0
 
   status:
+    sql: '"STATUS"'
     label: Work Status
     description: Unassigned, Assigned, In Progress, Pending Payer Response or Completed
 
   default_priority_tier:
+    sql: '"DEFAULT_PRIORITY_TIER"'
     label: Priority Tier
     description: "Tier from the default scoring rules: Critical, High, Medium, Low"
 
   balance_pts:
+    sql: '"BALANCE_PTS"'
     label: Balance Points
 
   deadline_pts:
+    sql: '"DEADLINE_PTS"'
     label: Deadline Points
 
   payer_pts:
+    sql: '"PAYER_PTS"'
     label: Payer Points
 
   recoverability_pts:
+    sql: '"RECOVERABILITY_PTS"'
     label: Recoverability Points
 
   age_pts:
+    sql: '"AGE_PTS"'
     label: Age Points
 
   default_priority_score:
+    sql: '"DEFAULT_PRIORITY_SCORE"'
     label: Priority Score
     description: 0-100 weighted score from the default business rules
 
   deadline_date:
+    sql: '"DEADLINE_DATE"'
     label: Deadline
     timeframes: [ raw, date, week, month, quarter, year ]
 
   deadline_type:
+    sql: '"DEADLINE_TYPE"'
     label: Deadline Type
     description: Appeal deadline or timely filing limit
 
   days_to_deadline:
+    sql: '"DAYS_TO_DEADLINE"'
     label: Days to Deadline
     description: Days from today (or completion) until the deadline
 
   assigned_date:
+    sql: '"ASSIGNED_DATE"'
     label: Assigned Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   sla_due_date:
+    sql: '"SLA_DUE_DATE"'
     label: SLA Due Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   completed_date:
+    sql: '"COMPLETED_DATE"'
     label: Completed Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   outcome:
+    sql: '"OUTCOME"'
     label: Outcome
 
   recovered_amount:
+    sql: '"RECOVERED_AMOUNT"'
     label: Recovered Amount
     format: usdcurrency_0
 
   assignment_method:
+    sql: '"ASSIGNMENT_METHOD"'
     label: Assignment Method
     description: Rule-based, Manual or Unassigned
 
   follow_up_count:
+    sql: '"FOLLOW_UP_COUNT"'
     label: Follow-up Attempts
 
   last_touch_date:
+    sql: '"LAST_TOUCH_DATE"'
     label: Last Touch Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   next_follow_up_date:
+    sql: '"NEXT_FOLLOW_UP_DATE"'
     label: Next Follow-up Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   is_follow_up_overdue:
+    sql: '"IS_FOLLOW_UP_OVERDUE"'
     label: Follow-up Overdue
 
   escalation_level:
+    sql: '"ESCALATION_LEVEL"'
     label: Escalation Level
     description: 0 = none, 1-3 = escalation tier
 
   escalated_date:
+    sql: '"ESCALATED_DATE"'
     label: Escalated Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   escalation_resolved_date:
+    sql: '"ESCALATION_RESOLVED_DATE"'
     label: Escalation Resolved Date
     timeframes: [ raw, date, week, month, quarter, year ]
 
   escalation_sla_days:
+    sql: '"ESCALATION_SLA_DAYS"'
     label: Escalation SLA (days)
 
   is_escalation_sla_breached:
+    sql: '"IS_ESCALATION_SLA_BREACHED"'
     label: Escalation SLA Breached
 
   is_sla_breached:
+    sql: '"IS_SLA_BREACHED"'
     label: Work SLA Breached
 
   is_open:

@@ -1,0 +1,19 @@
+# Reference this view as rcm_dim_priority_rules
+uploaded_table_name: rcm_dim_priority_rules.csv::44893cf6-8356-45fe-8d80-ea6d3ea9bc53
+
+dimensions:
+  rule_id:
+    hidden: true
+    primary_key: true
+
+  rule_name:
+    label: Rule
+
+  default_weight:
+    label: Default Weight
+
+  description:
+    label: Rule Description
+
+  is_active:
+    label: Active

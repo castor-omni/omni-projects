@@ -1,0 +1,20 @@
+# Reference this view as se_sandbox_castor__sample_table
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: SAMPLE_TABLE
+
+dimensions:
+  id:
+    sql: '"ID"'
+    format: ID
+    primary_key: true
+
+  name:
+    sql: '"NAME"'
+
+  created_at:
+    sql: '"CREATED_AT"'
+
+measures:
+  count:
+    aggregate_type: count

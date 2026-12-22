@@ -1,0 +1,31 @@
+# Reference this view as se_sandbox_castor__dim_customer
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: DIM_CUSTOMER
+
+dimensions:
+  customer_id:
+    sql: '"CUSTOMER_ID"'
+    format: ID
+
+  customer_name:
+    sql: '"CUSTOMER_NAME"'
+
+  email:
+    sql: '"EMAIL"'
+
+  segment:
+    sql: '"SEGMENT"'
+
+  region:
+    sql: '"REGION"'
+
+  state:
+    sql: '"STATE"'
+
+  signup_date:
+    sql: '"SIGNUP_DATE"'
+
+measures:
+  count:
+    aggregate_type: count

@@ -1,0 +1,52 @@
+- join_from_view: se_sandbox_castor__fact_orders
+  join_to_view: se_sandbox_castor__dim_customer
+  join_type: always_left
+  on_sql: ${se_sandbox_castor__fact_orders.customer_id} =
+    ${se_sandbox_castor__dim_customer.customer_id}
+  relationship_type: many_to_one
+
+- join_from_view: se_sandbox_castor__fact_orders
+  join_to_view: se_sandbox_castor__dim_product
+  join_type: always_left
+  on_sql: ${se_sandbox_castor__fact_orders.product_id} =
+    ${se_sandbox_castor__dim_product.product_id}
+  relationship_type: many_to_one
+
+- join_from_view: se_sandbox_castor__fact_orders
+  join_to_view: se_sandbox_castor__dim_store
+  join_type: always_left
+  on_sql: ${se_sandbox_castor__fact_orders.store_id} =
+    ${se_sandbox_castor__dim_store.store_id}
+  relationship_type: many_to_one
+
+- join_from_view: se_sandbox_castor__fact_orders
+  join_to_view: se_sandbox_castor__dim_date
+  join_type: always_left
+  on_sql: ${se_sandbox_castor__fact_orders.date_key} =
+    ${se_sandbox_castor__dim_date.date_key}
+  relationship_type: many_to_one
+
+- join_from_view: rcm_fact_work_items
+  join_to_view: rcm_dim_payers
+  join_type: always_left
+  on_sql: ${rcm_fact_work_items.payer_id} = ${rcm_dim_payers.payer_id}
+  relationship_type: many_to_one
+
+- join_from_view: rcm_fact_work_items
+  join_to_view: rcm_dim_locations
+  join_type: always_left
+  on_sql: ${rcm_fact_work_items.location_id} = ${rcm_dim_locations.location_id}
+  relationship_type: many_to_one
+
+- join_from_view: rcm_fact_work_items
+  join_to_view: rcm_dim_reps
+  join_type: always_left
+  on_sql: ${rcm_fact_work_items.assigned_rep_id} = ${rcm_dim_reps.rep_id}
+  relationship_type: many_to_one
+
+- join_from_view: rcm_fact_work_items
+  join_to_view: rcm_dim_denial_codes
+  join_type: always_left
+  on_sql: ${rcm_fact_work_items.denial_code_id} =
+    ${rcm_dim_denial_codes.denial_code_id}
+  relationship_type: many_to_one

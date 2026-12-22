@@ -1,0 +1,39 @@
+# Reference this view as se_sandbox_castor__dim_date
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: DIM_DATE
+
+dimensions:
+  date_key:
+    sql: '"DATE_KEY"'
+
+  date_day:
+    sql: '"DATE_DAY"'
+
+  year:
+    sql: '"YEAR"'
+
+  quarter:
+    sql: '"QUARTER"'
+
+  month:
+    sql: '"MONTH"'
+
+  month_name:
+    sql: '"MONTH_NAME"'
+
+  week_of_year:
+    sql: '"WEEK_OF_YEAR"'
+
+  day_of_week:
+    sql: '"DAY_OF_WEEK"'
+
+  day_name:
+    sql: '"DAY_NAME"'
+
+  is_weekend:
+    sql: '"IS_WEEKEND"'
+
+measures:
+  count:
+    aggregate_type: count

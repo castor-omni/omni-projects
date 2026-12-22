@@ -1,0 +1,28 @@
+# Reference this view as se_sandbox_castor__dim_product
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: DIM_PRODUCT
+
+dimensions:
+  product_id:
+    sql: '"PRODUCT_ID"'
+    format: ID
+
+  product_name:
+    sql: '"PRODUCT_NAME"'
+
+  category:
+    sql: '"CATEGORY"'
+
+  product_line:
+    sql: '"PRODUCT_LINE"'
+
+  unit_price:
+    sql: '"UNIT_PRICE"'
+
+  unit_cost:
+    sql: '"UNIT_COST"'
+
+measures:
+  count:
+    aggregate_type: count

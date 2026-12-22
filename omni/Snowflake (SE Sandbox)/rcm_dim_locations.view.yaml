@@ -1,0 +1,16 @@
+# Reference this view as rcm_dim_locations
+uploaded_table_name: rcm_dim_locations.csv::a5025785-0e16-483e-a2e1-35dd3948bc65
+
+dimensions:
+  location_id:
+    hidden: true
+    primary_key: true
+
+  location_name:
+    label: Location
+
+  region:
+    label: Region
+
+  site_type:
+    label: Site Type

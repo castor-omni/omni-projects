@@ -1,0 +1,25 @@
+# Reference this view as se_sandbox_castor__dim_store
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: DIM_STORE
+
+dimensions:
+  store_id:
+    sql: '"STORE_ID"'
+    format: ID
+
+  store_name:
+    sql: '"STORE_NAME"'
+
+  channel:
+    sql: '"CHANNEL"'
+
+  region:
+    sql: '"REGION"'
+
+  state:
+    sql: '"STATE"'
+
+measures:
+  count:
+    aggregate_type: count

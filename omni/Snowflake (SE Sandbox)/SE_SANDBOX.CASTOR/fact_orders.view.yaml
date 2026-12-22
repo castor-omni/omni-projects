@@ -1,0 +1,62 @@
+# Reference this view as se_sandbox_castor__fact_orders
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: FACT_ORDERS
+
+dimensions:
+  order_line_id:
+    sql: '"ORDER_LINE_ID"'
+    format: ID
+
+  order_id:
+    sql: '"ORDER_ID"'
+    format: ID
+
+  line_number:
+    sql: '"LINE_NUMBER"'
+
+  date_key:
+    sql: '"DATE_KEY"'
+
+  order_date:
+    sql: '"ORDER_DATE"'
+
+  order_ts:
+    sql: '"ORDER_TS"'
+
+  customer_id:
+    sql: '"CUSTOMER_ID"'
+    format: ID
+
+  product_id:
+    sql: '"PRODUCT_ID"'
+    format: ID
+
+  store_id:
+    sql: '"STORE_ID"'
+    format: ID
+
+  quantity:
+    sql: '"QUANTITY"'
+
+  unit_price:
+    sql: '"UNIT_PRICE"'
+
+  discount_pct:
+    sql: '"DISCOUNT_PCT"'
+
+  line_total:
+    sql: '"LINE_TOTAL"'
+
+  line_cost:
+    sql: '"LINE_COST"'
+
+  order_status:
+    sql: '"ORDER_STATUS"'
+
+  ingested_at:
+    sql: '"INGESTED_AT"'
+
+measures:
+  count:
+    aggregate_type: count

@@ -1,0 +1,25 @@
+# Reference this view as rcm_dim_payers
+uploaded_table_name: rcm_dim_payers.csv::e572ef13-0c4b-4301-8e4c-81d5039e4b20
+
+dimensions:
+  payer_id:
+    hidden: true
+    primary_key: true
+
+  payer_name:
+    label: Payer
+
+  payer_type:
+    label: Payer Type
+
+  avg_days_to_pay:
+    label: Avg Days to Pay
+
+  timely_filing_days:
+    label: Timely Filing Limit (days)
+
+  appeal_window_days:
+    label: Appeal Window (days)
+
+  payer_priority_pts:
+    hidden: true

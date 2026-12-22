@@ -1,0 +1,35 @@
+# Reference this view as rcm_dim_reps
+uploaded_table_name: rcm_dim_reps.csv::9a8b85d2-4ce5-42f4-a19b-7cdce23d9095
+
+dimensions:
+  rep_id:
+    hidden: true
+    primary_key: true
+
+  rep_name:
+    label: Team Member
+
+  team:
+    label: Team
+
+  tier:
+    label: Rep Tier
+
+  skill_focus:
+    label: Skill Focus
+
+  daily_capacity:
+    label: Capacity (open items)
+
+  shift:
+    label: Shift
+
+measures:
+  total_capacity:
+    sql: ${daily_capacity}
+    label: Total Capacity
+    format: number_0
+    aggregate_type: sum
+
+  count:
+    aggregate_type: count

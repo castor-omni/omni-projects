@@ -4,6 +4,11 @@ description: Revenue cycle claim work items for an oral surgery practice group.
   One row per claim work item, with priority components, assignment, status,
   follow-ups and escalations.
 
+access_filters:
+  - field: se_sandbox_castor__rcm_dim_reps.rep_name
+    user_attribute: rcm_rep_name
+    values_for_unfiltered: [ all ]
+
 joins:
   se_sandbox_castor__rcm_dim_payers: {}
   se_sandbox_castor__rcm_dim_locations: {}

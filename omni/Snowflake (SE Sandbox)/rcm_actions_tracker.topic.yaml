@@ -1,0 +1,4 @@
+access_filters:
+  - field: rcm_actions_tracker.assigned_rep
+    user_attribute: rcm_rep_name
+    values_for_unfiltered: [ all ]

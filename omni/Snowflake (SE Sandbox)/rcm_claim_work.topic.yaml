@@ -2,7 +2,9 @@ base_view: se_sandbox_castor__rcm_fact_work_items
 label: Claim Work Management
 description: Revenue cycle claim work items for an oral surgery practice group.
   One row per claim work item, with priority components, assignment, status,
-  follow-ups and escalations.
+  follow-ups and escalations. Deadline, overdue, SLA and age fields are
+  calculated live from an as-of date (the Demo As-of Date filter, or today when
+  it is empty).
 
 access_filters:
   - field: se_sandbox_castor__rcm_dim_reps.rep_name
@@ -15,7 +17,10 @@ joins:
   se_sandbox_castor__rcm_dim_reps: {}
   se_sandbox_castor__rcm_dim_denial_codes: {}
 
-ai_context: |
+ai_context: |-
   Synthetic demo data. One row per claim work item (denial appeal, authorization/eligibility, underpayment, coding correction, AR follow-up).
   Open means status is not Completed. Unassigned items have no rep. Priority score is 0-100 from weighted balance, deadline proximity, payer priority, recoverability and age; tiers are Critical (70+), High (55+), Medium (40+), Low.
   Deadline risk = open items within 10 days of an appeal deadline or timely filing limit. Escalation levels 1-3 each have an SLA in days. Recovery rate = recovered dollars / balance on completed work.
+  As-of date: Days to Deadline, Days to SLA, Follow-up Overdue, Days Follow-up Overdue, Days Since Last Touch, Work SLA Breached, Escalation SLA Breached, Escalation Age and Age are live calculations from the As-of Date. The As-of Date is the Demo As-of Date filter (YYYY-MM-DD) when set, otherwise today. Set the filter to pin 'today' for demos. For completed items, days to deadline is measured at completion.
+  Access: the topic is filtered by the rcm_rep_name user attribute on Team Member; a value of 'all' removes the filter. 'My' questions mean the Team Member's own items.
+  Follow-up actions logged in the app are stored in the separate Rcm Actions Tracker table, not in this topic.

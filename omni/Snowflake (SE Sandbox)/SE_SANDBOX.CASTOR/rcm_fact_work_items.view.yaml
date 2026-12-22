@@ -125,9 +125,13 @@ dimensions:
     description: Appeal deadline or timely filing limit
 
   days_to_deadline:
-    sql: '"DAYS_TO_DEADLINE"'
+    sql: CASE WHEN ${completed_date} IS NOT NULL THEN DATEDIFF('day',
+      ${completed_date}, ${deadline_date}) ELSE DATEDIFF('day', ${as_of_date},
+      ${deadline_date}) END
     label: Days to Deadline
-    description: Days from today (or completion) until the deadline
+    description: "Live: days from the as-of date (or the completion date, for
+      completed items) until the deadline. Negative means the deadline has
+      passed."
 
   assigned_date:
     sql: '"ASSIGNED_DATE"'
@@ -173,8 +177,11 @@ dimensions:
     timeframes: [ raw, date, week, month, quarter, year ]
 
   is_follow_up_overdue:
-    sql: '"IS_FOLLOW_UP_OVERDUE"'
+    sql: CASE WHEN ${is_open} AND ${next_follow_up_date} < ${as_of_date} THEN TRUE
+      ELSE FALSE END
     label: Follow-up Overdue
+    description: "Live: true when the item is open and its next follow-up date is
+      before the as-of date"
 
   escalation_level:
     sql: '"ESCALATION_LEVEL"'
@@ -196,12 +203,17 @@ dimensions:
     label: Escalation SLA (days)
 
   is_escalation_sla_breached:
-    sql: '"IS_ESCALATION_SLA_BREACHED"'
+    sql: CASE WHEN ${escalation_level} > 0 AND ${escalation_age_days} >
+      ${escalation_sla_days} THEN TRUE ELSE FALSE END
     label: Escalation SLA Breached
+    description: "Live: true when an escalated item's age exceeds its escalation SLA days"
 
   is_sla_breached:
-    sql: '"IS_SLA_BREACHED"'
+    sql: CASE WHEN ${completed_date} IS NULL THEN ${sla_due_date} < ${as_of_date}
+      ELSE ${completed_date} > ${sla_due_date} END
     label: Work SLA Breached
+    description: "Live: open items are breached when the SLA due date is before the
+      as-of date; completed items when they finished after the SLA due date"
 
   is_open:
     sql: ${status} <> 'Completed'
@@ -230,9 +242,10 @@ dimensions:
 
   escalation_age_days:
     sql: CASE WHEN ${escalation_level} > 0 THEN DATEDIFF('day', ${escalated_date},
-      COALESCE(${escalation_resolved_date}, CURRENT_DATE())) END
+      COALESCE(${escalation_resolved_date}, ${as_of_date})) END
     label: Escalation Age (days)
-    description: Days from escalation to resolution, or to today if still open
+    description: "Live: days from escalation to resolution, or to the as-of date if
+      still open"
 
   deadline_bucket:
     sql: CASE WHEN ${days_to_deadline} < 0 THEN '0. Past deadline' WHEN
@@ -243,9 +256,9 @@ dimensions:
     description: Urgency band by days to deadline
 
   age_days:
-    sql: DATEDIFF('day', ${created_date}, CURRENT_DATE())
+    sql: DATEDIFF('day', ${created_date}, ${as_of_date})
     label: Age (days)
-    description: Days since the work item was created
+    description: "Live: days from creation to the as-of date"
 
   age_bucket:
     sql: CASE WHEN ${age_days} <= 30 THEN '0-30' WHEN ${age_days} <= 60 THEN '31-60'
@@ -255,6 +268,52 @@ dimensions:
   days_to_complete:
     sql: DATEDIFF('day', ${assigned_date}, ${completed_date})
     label: Days to Complete
+
+  as_of_date:
+    sql: COALESCE(TRY_TO_DATE({{
+      filters.se_sandbox_castor__rcm_fact_work_items.demo_as_of.value }}),
+      CURRENT_DATE())
+    label: As-of Date
+    description: "The date treated as 'today' by live calculations: the Demo As-of
+      Date filter when set, otherwise the real current date"
+    group_label: Demo controls
+
+  days_to_deadline_stored:
+    sql: '"DAYS_TO_DEADLINE"'
+    label: Days to Deadline (stored)
+    hidden: true
+
+  is_follow_up_overdue_stored:
+    sql: '"IS_FOLLOW_UP_OVERDUE"'
+    label: Follow-up Overdue (stored)
+    hidden: true
+
+  is_sla_breached_stored:
+    sql: '"IS_SLA_BREACHED"'
+    label: Work SLA Breached (stored)
+    hidden: true
+
+  is_escalation_sla_breached_stored:
+    sql: '"IS_ESCALATION_SLA_BREACHED"'
+    label: Escalation SLA Breached (stored)
+    hidden: true
+
+  days_to_sla:
+    sql: DATEDIFF('day', ${as_of_date}, ${sla_due_date})
+    label: Days to SLA
+    description: "Live: days from the as-of date until the SLA due date. Negative
+      means past due."
+
+  days_since_last_touch:
+    sql: DATEDIFF('day', ${last_touch_date}, ${as_of_date})
+    label: Days Since Last Touch
+    description: "Live: days from the last touch to the as-of date"
+
+  days_follow_up_overdue:
+    sql: CASE WHEN ${is_open} AND ${next_follow_up_date} < ${as_of_date} THEN
+      DATEDIFF('day', ${next_follow_up_date}, ${as_of_date}) END
+    label: Days Follow-up Overdue
+    description: "Live: days past the next follow-up date for open items"
 
 measures:
   count:
@@ -440,3 +499,13 @@ measures:
     filters:
       escalation_level:
         greater_than: 0
+
+filters:
+  demo_as_of:
+    type: string
+    label: Demo As-of Date
+    group_label: Demo controls
+    description: Pins the 'today' used by live deadline, overdue, SLA and age
+      calculations. Enter a date as YYYY-MM-DD. Leave empty to use the real
+      current date.
+    filter_single_select_only: true

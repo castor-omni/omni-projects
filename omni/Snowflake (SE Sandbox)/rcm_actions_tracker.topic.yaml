@@ -1,4 +1,13 @@
+base_view: se_sandbox_castor__rcm_fact_work_items
+label: Rcm Actions Tracker
+
 access_filters:
-  - field: rcm_actions_tracker.assigned_rep
+  - field: se_sandbox_castor__rcm_dim_reps.rep_name
     user_attribute: rcm_rep_name
     values_for_unfiltered: [ all ]
+
+joins:
+  se_sandbox_castor__rcm_dim_payers: {}
+  se_sandbox_castor__rcm_dim_locations: {}
+  se_sandbox_castor__rcm_dim_reps: {}
+  se_sandbox_castor__rcm_dim_denial_codes: {}

@@ -1,0 +1,31 @@
+# Reference this view as se_sandbox_castor__rcm_dim_reps
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: RCM_DIM_REPS
+
+dimensions:
+  rep_id:
+    sql: '"REP_ID"'
+    format: ID
+
+  rep_name:
+    sql: '"REP_NAME"'
+
+  team:
+    sql: '"TEAM"'
+
+  tier:
+    sql: '"TIER"'
+
+  skill_focus:
+    sql: '"SKILL_FOCUS"'
+
+  daily_capacity:
+    sql: '"DAILY_CAPACITY"'
+
+  shift:
+    sql: '"SHIFT"'
+
+measures:
+  count:
+    aggregate_type: count

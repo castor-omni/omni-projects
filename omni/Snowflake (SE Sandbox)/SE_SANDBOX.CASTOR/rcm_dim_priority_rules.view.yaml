@@ -1,0 +1,25 @@
+# Reference this view as se_sandbox_castor__rcm_dim_priority_rules
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: RCM_DIM_PRIORITY_RULES
+
+dimensions:
+  rule_id:
+    sql: '"RULE_ID"'
+    format: ID
+
+  rule_name:
+    sql: '"RULE_NAME"'
+
+  default_weight:
+    sql: '"DEFAULT_WEIGHT"'
+
+  description:
+    sql: '"DESCRIPTION"'
+
+  is_active:
+    sql: '"IS_ACTIVE"'
+
+measures:
+  count:
+    aggregate_type: count

@@ -1,0 +1,31 @@
+# Reference this view as se_sandbox_castor__rcm_dim_denial_codes
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: RCM_DIM_DENIAL_CODES
+
+dimensions:
+  denial_code_id:
+    sql: '"DENIAL_CODE_ID"'
+    format: ID
+
+  denial_code:
+    sql: '"DENIAL_CODE"'
+
+  denial_category:
+    sql: '"DENIAL_CATEGORY"'
+
+  description:
+    sql: '"DESCRIPTION"'
+
+  is_avoidable:
+    sql: '"IS_AVOIDABLE"'
+
+  recoverability_pct:
+    sql: '"RECOVERABILITY_PCT"'
+
+  typical_resolution:
+    sql: '"TYPICAL_RESOLUTION"'
+
+measures:
+  count:
+    aggregate_type: count

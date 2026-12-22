@@ -1,0 +1,31 @@
+# Reference this view as se_sandbox_castor__rcm_dim_payers
+catalog: SE_SANDBOX
+schema: CASTOR
+table_name: RCM_DIM_PAYERS
+
+dimensions:
+  payer_id:
+    sql: '"PAYER_ID"'
+    format: ID
+
+  payer_name:
+    sql: '"PAYER_NAME"'
+
+  payer_type:
+    sql: '"PAYER_TYPE"'
+
+  avg_days_to_pay:
+    sql: '"AVG_DAYS_TO_PAY"'
+
+  timely_filing_days:
+    sql: '"TIMELY_FILING_DAYS"'
+
+  appeal_window_days:
+    sql: '"APPEAL_WINDOW_DAYS"'
+
+  payer_priority_pts:
+    sql: '"PAYER_PRIORITY_PTS"'
+
+measures:
+  count:
+    aggregate_type: count
